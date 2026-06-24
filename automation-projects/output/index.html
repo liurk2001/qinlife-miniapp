@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>自动化项目阅读总览</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #221f1a;
+      --muted: #6f675d;
+      --line: #ded7cc;
+      --paper: #fbfaf6;
+      --panel: #ffffff;
+      --accent: #7c4f2b;
+      --accent-soft: #efe2d3;
+      --green: #486a55;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+
+    .page {
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 48px 0 56px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: center;
+      padding-bottom: 24px;
+      color: var(--muted);
+      font-size: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      color: var(--ink);
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .hero {
+      padding: 40px 0 28px;
+      max-width: 880px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.7;
+    }
+
+    .meta-grid,
+    .content-grid,
+    .project-grid,
+    .note-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .meta-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 28px;
+    }
+
+    .meta-grid div,
+    .panel,
+    .project-card,
+    .note-block {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(43, 35, 25, 0.05);
+    }
+
+    .meta-grid div {
+      padding: 18px 20px;
+    }
+
+    .meta-grid span,
+    .project-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .meta-grid strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 17px;
+    }
+
+    .content-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .project-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-bottom: 18px;
+    }
+
+    .panel,
+    .project-card {
+      padding: 24px;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    ul,
+    ol {
+      margin: 0;
+      padding-left: 1.25em;
+    }
+
+    li + li {
+      margin-top: 8px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+
+    .project-card {
+      display: block;
+      min-height: 250px;
+      color: inherit;
+      text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .project-card h2 {
+      margin-top: 10px;
+    }
+
+    .project-card p {
+      color: var(--muted);
+    }
+
+    .project-card strong {
+      color: var(--accent);
+    }
+
+    .note-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .note-block {
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
+    }
+
+    code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #f1ece4;
+      font-size: 0.92em;
+    }
+
+    .footer-nav {
+      margin-top: 28px;
+    }
+
+    @media (max-width: 780px) {
+      .page {
+        width: min(100% - 28px, 1080px);
+        padding-top: 28px;
+      }
+
+      .topbar,
+      .meta-grid,
+      .content-grid,
+      .project-grid,
+      .note-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        display: grid;
+        gap: 4px;
+      }
+
+      .lead {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">大理和合琴馆自动化</div>
+      <div>生成时间：2026年6月17日 11:09</div>
+    </header>
+    
+      <article class="hero">
+        <p class="eyebrow">Automation Reading Hub</p>
+        <h1>三个自动化项目阅读总览</h1>
+        <p class="lead">这里统一生成三份适合打开阅读的 HTML：邮箱日报、新闻简报、小程序运营周报。后续只要接入真实数据源，就能沿用同一套阅读模板持续生成。</p>
+      </article>
+
+      <main class="project-grid">
+        
+        <a class="project-card" href="./email-reading-digest.html">
+          <span>Email Automation</span>
+          <h2>邮箱自动化阅读日报</h2>
+          <p>自动汇总 163 邮箱与 QQ 邮箱中的重要邮件，按待回复、预约咨询、订单线索、资料归档生成一份可阅读 HTML 日报。</p>
+          <strong>打开阅读页</strong>
+        </a>
+        <a class="project-card" href="./news-reading-brief.html">
+          <span>News Automation</span>
+          <h2>新闻自动化阅读简报</h2>
+          <p>自动抓取适合日常阅读的文化、旅行、古琴、民宿与地方生活资讯，过滤不相关内容后生成简洁 HTML 简报。</p>
+          <strong>打开阅读页</strong>
+        </a>
+        <a class="project-card" href="./miniapp-ops-report.html">
+          <span>Operations Automation</span>
+          <h2>小程序运营自动化周报</h2>
+          <p>自动汇总小程序、后台和数据库中的运营数据，生成课程、民宿、游学、内容阅读与咨询订单的 HTML 周报。</p>
+          <strong>打开阅读页</strong>
+        </a>
+      </main>
+
+      <section class="panel wide">
+        <h2>已记录的邮箱</h2>
+        <ul>
+          <li>网易邮箱：liurk2001@163.com</li>
+          <li>QQ 邮箱：liurk2001@qq.com</li>
+        </ul>
+      </section>
+
+      <section class="panel wide">
+        <h2>统一生成方式</h2>
+        <p>在项目根目录运行 <code>node scripts/generate-automation-html.mjs</code>，会重新生成本目录下全部 HTML 文件。</p>
+      </section>
+    
+  </div>
+</body>
+</html>

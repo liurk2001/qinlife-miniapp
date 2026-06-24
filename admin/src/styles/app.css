@@ -1,0 +1,47 @@
+:root {
+  color: #2e241c;
+  background: #f7f2ea;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f7f2ea;
+}
+
+.layout {
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: #2e241c;
+}
+
+.brand {
+  padding: 22px 20px;
+  color: #fffdf8;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.main {
+  padding: 24px;
+}
+
+.panel {
+  padding: 22px;
+  border: 1px solid #e6ddd1;
+  border-radius: 8px;
+  background: #fffdf8;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.muted {
+  color: #6f6257;
+}

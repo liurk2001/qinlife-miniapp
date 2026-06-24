@@ -1,0 +1,98 @@
+<view class="page">
+  <view class="gallery-hero">
+    <swiper class="gallery-swiper" current="{{galleryIndex}}" bindchange="galleryChange" circular="{{false}}" autoplay="{{false}}" indicator-dots="{{false}}">
+      <swiper-item wx:for="{{galleryImages}}" wx:key="*this">
+        <image class="gallery-image" src="{{item}}" mode="aspectFill"></image>
+      </swiper-item>
+    </swiper>
+    <view class="hero-copy">
+      <image class="hero-title-image life-title-image" src="{{lifeTitleImage}}" mode="widthFix"></image>
+      <view class="hero-subtitle">在和合琴馆，听琴、读书、会友，也把生活慢慢安放下来。</view>
+    </view>
+    <view class="gallery-count">9 张琴馆照片</view>
+  </view>
+
+  <scroll-view class="gallery-strip" scroll-x enhanced show-scrollbar="{{false}}">
+    <image wx:for="{{galleryThumbs}}" wx:key="src" class="gallery-thumb {{galleryIndex == index ? 'active' : ''}}" src="{{item.src}}" mode="aspectFill" bindtap="previewAt" data-index="{{index}}"></image>
+  </scroll-view>
+
+  <view class="home-item section">
+    <image class="section-title-image qinguan-title-image" src="{{qinguanTitleImage}}" mode="widthFix"></image>
+    <view class="card intro-card">
+      <view class="card-title kai-title">琴馆介绍</view>
+      <view class="muted">{{qinguanIntro}}</view>
+    </view>
+    <view class="card intro-card" bindtap="go" data-url="/pages/hosts/index">
+      <view class="card-title kai-title">主人介绍</view>
+      <view class="muted">{{hostIntro}}</view>
+      <view class="text-link">查看主人故事</view>
+    </view>
+  </view>
+
+  <view class="home-item section">
+    <image class="section-hero" src="{{sections.courses.heroImage}}" mode="aspectFill"></image>
+    <image wx:if="{{coursesTitleImage}}" class="section-title-image" src="{{coursesTitleImage}}" mode="widthFix"></image>
+    <view wx:else class="item-name li-title">{{sections.courses.title}}</view>
+    <view class="muted section-copy">{{sections.courses.subtitle}}</view>
+    <block wx:for="{{coursesHome}}" wx:key="id">
+      <view class="card" bindtap="go" data-url="/pages/courses/detail?id={{item.id}}">
+        <view class="card-title kai-title">{{item.title}}</view>
+        <view class="muted">{{item.summary}}</view>
+        <view class="price">{{item.priceText}}</view>
+      </view>
+    </block>
+    <view wx:if="{{coursesHasMore}}" class="button secondary more-button" bindtap="toggleMore" data-type="courses">{{coursesMoreText}}</view>
+  </view>
+
+  <view class="home-item section">
+    <image class="section-hero" src="{{sections.stays.heroImage}}" mode="aspectFill"></image>
+    <image wx:if="{{staysTitleImage}}" class="section-title-image" src="{{staysTitleImage}}" mode="widthFix"></image>
+    <view wx:else class="item-name li-title">{{sections.stays.title}}</view>
+    <view class="muted section-copy">{{sections.stays.subtitle}}</view>
+    <block wx:for="{{staysHome}}" wx:key="id">
+      <view class="card" bindtap="go" data-url="/pages/stays/room-detail?id={{item.id}}">
+        <view class="card-title kai-title">{{item.name}}</view>
+        <view class="muted">{{item.summary}}</view>
+        <view class="price">{{item.priceText}}</view>
+      </view>
+    </block>
+    <view wx:if="{{staysHasMore}}" class="button secondary more-button" bindtap="toggleMore" data-type="stays">{{staysMoreText}}</view>
+  </view>
+
+  <view class="home-item section">
+    <image class="section-hero" src="{{sections.travel.heroImage}}" mode="aspectFill"></image>
+    <image wx:if="{{travelTitleImage}}" class="section-title-image" src="{{travelTitleImage}}" mode="widthFix"></image>
+    <view wx:else class="item-name li-title">{{sections.travel.title}}</view>
+    <view class="muted section-copy">{{sections.travel.subtitle}}</view>
+    <block wx:for="{{travelHome}}" wx:key="id">
+      <view class="card" bindtap="go" data-url="/pages/travel/detail?id={{item.id}}">
+        <view class="card-title kai-title">{{item.title}}</view>
+        <view class="muted">{{item.metaText}}</view>
+        <view class="price">{{item.priceText}}</view>
+      </view>
+    </block>
+    <view wx:if="{{travelHasMore}}" class="button secondary more-button" bindtap="toggleMore" data-type="travel">{{travelMoreText}}</view>
+  </view>
+
+  <view class="home-item section">
+    <image class="section-title-image" src="{{articlesTitleImage}}" mode="widthFix"></image>
+    <block wx:for="{{articles}}" wx:key="id">
+      <view class="card" bindtap="openArticle" data-id="{{item.id}}" data-type="{{item.articleType}}">
+        <view class="card-title kai-title">{{item.title}}</view>
+        <view class="muted">{{item.sourceName}} · {{item.summary}}</view>
+      </view>
+    </block>
+    <view class="button secondary more-button" bindtap="go" data-url="/pages/articles/index">进入文库</view>
+  </view>
+
+  <view class="section contact-card">
+    <view class="card">
+      <view class="card-title kai-title">与和合琴馆沟通</view>
+      <view class="muted">课程、琴宿、游学与私人定制，都可以先留下需求，再由主人或琴馆老师人工沟通。</view>
+      <view class="actions">
+        <view class="button" bindtap="go" data-url="/pages/travel/custom">提交需求</view>
+        <view class="button secondary" bindtap="switchTab" data-url="/pages/user/index">我的预约</view>
+      </view>
+    </view>
+  </view>
+</view>

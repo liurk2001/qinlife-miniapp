@@ -1,0 +1,9 @@
+.poster {
+  background: linear-gradient(145deg, #fffdf8 0%, #f1e6d5 100%);
+}
+
+.intro {
+  margin: 24rpx 0 14rpx;
+  font-size: 29rpx;
+  line-height: 1.75;
+}

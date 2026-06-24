@@ -1,0 +1,145 @@
+page {
+  min-height: 100%;
+  background: #f7f2ea;
+  color: #2e241c;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.page {
+  padding: 28rpx;
+  box-sizing: border-box;
+}
+
+.hero {
+  min-height: 360rpx;
+  padding: 48rpx 36rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(135deg, #2e241c, #7b684e);
+  color: #fffdf8;
+  box-sizing: border-box;
+}
+
+.hero-title {
+  font-size: 48rpx;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.hero-title-img {
+  position: relative;
+  display: block;
+  width: 250rpx;
+  max-width: 86%;
+  height: auto;
+}
+
+.hero-subtitle {
+  margin-top: 18rpx;
+  color: rgba(255, 253, 248, 0.78);
+  font-size: 28rpx;
+  line-height: 1.7;
+}
+
+.section {
+  margin-top: 34rpx;
+}
+
+.section-title {
+  margin-bottom: 20rpx;
+  font-size: 34rpx;
+  font-weight: 600;
+}
+
+.card {
+  margin-bottom: 22rpx;
+  padding: 26rpx;
+  border: 1rpx solid #e6ddd1;
+  border-radius: 16rpx;
+  background: #fffdf8;
+  box-shadow: 0 8rpx 24rpx rgba(46, 36, 28, 0.05);
+}
+
+.card-title {
+  font-size: 31rpx;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.muted {
+  color: #6f6257;
+  font-size: 26rpx;
+  line-height: 1.65;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.tag {
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  background: #f0e6d7;
+  color: #6f4d27;
+  font-size: 23rpx;
+}
+
+.price {
+  color: #a34724;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  gap: 18rpx;
+  margin-top: 22rpx;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 78rpx;
+  padding: 0 28rpx;
+  border-radius: 999rpx;
+  background: #9c6e32;
+  color: #fffdf8;
+  font-size: 28rpx;
+}
+
+.button.secondary {
+  background: #efe5d7;
+  color: #6f4d27;
+}
+
+.input,
+.textarea,
+.picker {
+  width: 100%;
+  min-height: 78rpx;
+  margin-top: 14rpx;
+  padding: 0 22rpx;
+  border: 1rpx solid #e6ddd1;
+  border-radius: 12rpx;
+  background: #fffdf8;
+  box-sizing: border-box;
+  color: #2e241c;
+  font-size: 28rpx;
+}
+
+.textarea {
+  min-height: 170rpx;
+  padding-top: 18rpx;
+}
+
+.field {
+  margin-bottom: 24rpx;
+}
+
+.label {
+  color: #6f6257;
+  font-size: 25rpx;
+}

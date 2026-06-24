@@ -1,0 +1,37 @@
+.tabs,
+.item-tabs {
+  white-space: nowrap;
+}
+
+.tab,
+.item-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 66rpx;
+  margin-right: 14rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  background: #efe5d7;
+  color: #6f6257;
+  font-size: 26rpx;
+}
+
+.tab.active,
+.item-tab.active {
+  background: #9c6e32;
+  color: #fffdf8;
+}
+
+.image-textarea {
+  min-height: 260rpx;
+  font-size: 23rpx;
+}
+
+.danger {
+  background: #a34724;
+}
+
+.actions {
+  flex-wrap: wrap;
+}

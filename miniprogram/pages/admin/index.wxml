@@ -1,0 +1,77 @@
+<view class="page" wx:if="{{isAdmin}}">
+  <view class="hero">
+    <view class="hero-title">内容管理</view>
+    <view class="hero-subtitle">管理首页、课程、民宿、游学和文库文章。本地预览会立即生效。</view>
+  </view>
+
+  <scroll-view class="tabs section" scroll-x>
+    <view class="tab {{activeTab == item.key ? 'active' : ''}}" wx:for="{{tabs}}" wx:key="key" bindtap="switchTab" data-key="{{item.key}}">{{item.label}}</view>
+  </scroll-view>
+
+  <view wx:if="{{isHomeTab}}" class="card">
+    <view class="card-title">首页文字</view>
+    <view class="field"><view class="label">琴馆介绍</view><textarea class="textarea" value="{{homeForm.qinguanIntro}}" data-field="qinguanIntro" bindinput="inputHome" /></view>
+    <view class="field"><view class="label">主人介绍</view><textarea class="textarea" value="{{homeForm.hostIntro}}" data-field="hostIntro" bindinput="inputHome" /></view>
+    <view class="field"><view class="label">首页 9 张图片路径（一行一张）</view><textarea class="textarea image-textarea" value="{{imagesText}}" bindinput="inputImages" /></view>
+    <view class="actions">
+      <view class="button" bindtap="chooseImage">添加图片</view>
+      <view class="button secondary" bindtap="saveHome">保存首页</view>
+    </view>
+  </view>
+
+  <view wx:if="{{isItemTab}}">
+    <view wx:if="{{hasSection}}" class="card">
+      <view class="card-title">顶端展示</view>
+      <view class="field"><view class="label">标题</view><input class="input" value="{{sectionForm.title}}" data-field="title" bindinput="inputSection" /></view>
+      <view class="field"><view class="label">副标题</view><textarea class="textarea" value="{{sectionForm.subtitle}}" data-field="subtitle" bindinput="inputSection" /></view>
+      <view class="field"><view class="label">大图路径</view><input class="input" value="{{sectionForm.heroImage}}" data-field="heroImage" bindinput="inputSection" /></view>
+      <view class="button" bindtap="saveSection">保存顶端展示</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">条目列表</view>
+      <scroll-view class="item-tabs" scroll-x>
+        <view class="item-tab {{selectedId == item.id ? 'active' : ''}}" wx:for="{{items}}" wx:key="id" bindtap="selectItem" data-id="{{item.id}}">{{item.displayName}}</view>
+      </scroll-view>
+      <view class="actions">
+        <view class="button secondary" bindtap="addItem">新增条目</view>
+        <view class="button danger" bindtap="deleteItem">删除当前</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">编辑条目</view>
+      <view class="field"><view class="label">名称 / 标题</view><input class="input" value="{{formTitle}}" bindinput="inputTitle" /></view>
+      <view class="field"><view class="label">简介</view><textarea class="textarea" value="{{form.summary}}" data-field="summary" bindinput="inputForm" /></view>
+      <view class="field"><view class="label">详情文案 / 正文</view><textarea class="textarea" value="{{form.description}}" data-field="description" bindinput="inputForm" /></view>
+      <view wx:if="{{isArticlesTab}}" class="field"><view class="label">文章来源</view><input class="input" value="{{form.sourceName}}" data-field="sourceName" bindinput="inputForm" /></view>
+      <view wx:if="{{isArticlesTab}}" class="field"><view class="label">文章类型 original / external</view><input class="input" value="{{form.articleType}}" data-field="articleType" bindinput="inputForm" /></view>
+      <view wx:if="{{isArticlesTab}}" class="field"><view class="label">分类</view><input class="input" value="{{form.category}}" data-field="category" bindinput="inputForm" /></view>
+      <view wx:if="{{isArticlesTab}}" class="field"><view class="label">发布日期</view><input class="input" value="{{form.publishedAt}}" data-field="publishedAt" bindinput="inputForm" /></view>
+      <view wx:if="{{isArticlesTab}}" class="field"><view class="label">外部链接（可先留空）</view><input class="input" value="{{form.externalUrl}}" data-field="externalUrl" bindinput="inputForm" /></view>
+      <view wx:if="{{isCoursesTab}}" class="field"><view class="label">价格</view><input class="input" value="{{formPrice}}" bindinput="inputPrice" type="number" /></view>
+      <view wx:if="{{isStaysTab}}" class="field"><view class="label">价格</view><input class="input" value="{{formPrice}}" bindinput="inputPrice" type="number" /></view>
+      <view wx:if="{{isTravelTab}}" class="field"><view class="label">价格</view><input class="input" value="{{formPrice}}" bindinput="inputPrice" type="number" /></view>
+      <view wx:if="{{isCoursesTab}}" class="field"><view class="label">课程类型</view><input class="input" value="{{form.courseType}}" data-field="courseType" bindinput="inputForm" /></view>
+      <view wx:if="{{isTravelTab}}" class="field"><view class="label">地区</view><input class="input" value="{{form.region}}" data-field="region" bindinput="inputForm" /></view>
+      <view wx:if="{{isTravelTab}}" class="field"><view class="label">天数</view><input class="input" value="{{form.days}}" data-field="days" bindinput="inputForm" type="number" /></view>
+      <view wx:if="{{isStaysTab}}" class="field"><view class="label">面积 / 床型 / 人数</view><input class="input" value="{{form.areaText}}" data-field="areaText" bindinput="inputForm" /><input class="input" value="{{form.bedType}}" data-field="bedType" bindinput="inputForm" /><input class="input" value="{{form.maxGuests}}" data-field="maxGuests" bindinput="inputForm" type="number" /></view>
+      <view wx:if="{{isCoursesTab}}" class="field"><view class="label">课程标签（一行一个）</view><textarea class="textarea" value="{{form.tagsText}}" data-field="tagsText" bindinput="inputForm" /></view>
+      <view wx:if="{{isStaysTab}}" class="field"><view class="label">亮点（一行一个）</view><textarea class="textarea" value="{{form.highlightsText}}" data-field="highlightsText" bindinput="inputForm" /></view>
+      <view wx:if="{{isTravelTab}}" class="field"><view class="label">亮点（一行一个）</view><textarea class="textarea" value="{{form.highlightsText}}" data-field="highlightsText" bindinput="inputForm" /></view>
+      <view class="field"><view class="label">图片路径，最多 {{maxImageCount}} 张（一行一张）</view><textarea class="textarea image-textarea" value="{{imagesText}}" bindinput="inputImages" /></view>
+      <view class="actions">
+        <view class="button secondary" bindtap="chooseImage">添加图片</view>
+        <view class="button" bindtap="saveItem">保存条目</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="button danger" bindtap="resetAll">恢复默认内容</view>
+  </view>
+</view>
+
+<view class="page" wx:else>
+  <view class="card muted">当前账号无管理权限，请回到“我的”输入管理员手机号。</view>
+</view>

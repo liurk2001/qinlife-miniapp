@@ -1,0 +1,11 @@
+{
+  "name": "qinlife-miniprogram",
+  "private": true,
+  "version": "0.1.0",
+  "dependencies": {
+    "tdesign-miniprogram": "^1.8.7"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "^4.0.0"
+  }
+}

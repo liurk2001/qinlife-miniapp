@@ -1,0 +1,25 @@
+<view class="page" wx:if="{{route}}">
+  <view class="hero">
+    <image class="hero-bg" src="{{route.coverImage}}" mode="aspectFill"></image>
+    <view class="hero-title">{{route.title}}</view>
+    <view class="hero-subtitle">{{route.summary}}</view>
+  </view>
+  <view class="card section">
+    <view class="price">¥{{route.price}}起</view>
+    <view class="muted">{{metaText}}</view>
+  </view>
+  <view class="card">
+    <scroll-view class="detail-images" scroll-x enhanced show-scrollbar="{{false}}">
+      <image wx:for="{{route.images}}" wx:key="*this" class="detail-thumb" src="{{item}}" mode="aspectFill"></image>
+    </scroll-view>
+    <view class="card-title">路线介绍</view>
+    <view class="muted">{{route.description}}</view>
+    <view class="tag-row">
+      <view class="tag" wx:for="{{route.highlights}}" wx:key="*this">{{item}}</view>
+    </view>
+  </view>
+  <view class="actions">
+    <view class="button" bindtap="apply">申请游学</view>
+    <view class="button secondary" bindtap="custom">定制路线</view>
+  </view>
+</view>

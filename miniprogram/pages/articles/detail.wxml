@@ -1,0 +1,17 @@
+<view class="page" wx:if="{{article}}">
+  <view class="card">
+    <view class="card-title title">{{title}}</view>
+    <view class="muted">{{meta}}</view>
+  </view>
+  <scroll-view wx:if="{{hasImages}}" class="article-images" scroll-x enhanced show-scrollbar="{{false}}">
+    <image wx:for="{{images}}" wx:key="*this" class="article-image" src="{{item}}" mode="aspectFill"></image>
+  </scroll-view>
+  <view class="card article-body">
+    <view>{{content}}</view>
+  </view>
+  <view class="card">
+    <view class="card-title">关联入口</view>
+    <view class="muted">读完这篇文章，可以预约一节古琴体验课，或继续了解文人琴宿与游学路线。</view>
+    <view class="button" bindtap="goCourse">预约古琴体验课</view>
+  </view>
+</view>

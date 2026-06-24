@@ -1,0 +1,58 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/hosts/index",
+    "pages/courses/index",
+    "pages/courses/detail",
+    "pages/stays/index",
+    "pages/stays/room-detail",
+    "pages/stays/calendar",
+    "pages/travel/index",
+    "pages/travel/detail",
+    "pages/travel/custom",
+    "pages/articles/index",
+    "pages/articles/detail",
+    "pages/articles/external-guide",
+    "pages/orders/confirm",
+    "pages/orders/list",
+    "pages/user/index",
+    "pages/admin/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "和合琴馆",
+    "navigationBarBackgroundColor": "#F7F2EA",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F7F2EA"
+  },
+  "tabBar": {
+    "color": "#6F6257",
+    "selectedColor": "#9C6E32",
+    "backgroundColor": "#FFFDF8",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/courses/index",
+        "text": "课程"
+      },
+      {
+        "pagePath": "pages/stays/index",
+        "text": "民宿"
+      },
+      {
+        "pagePath": "pages/travel/index",
+        "text": "游学"
+      },
+      {
+        "pagePath": "pages/user/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

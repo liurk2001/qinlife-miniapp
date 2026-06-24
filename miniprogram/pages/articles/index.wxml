@@ -1,0 +1,18 @@
+<view class="page">
+  <view class="hero">
+    <image class="hero-title-img" src="{{titleImage}}" mode="widthFix"></image>
+    <view class="hero-subtitle">原创图文、公众号导读与外部媒体文章都先回到小程序内建立上下文。</view>
+  </view>
+  <view class="section">
+    <block wx:for="{{articles}}" wx:key="id">
+      <view class="card" bindtap="open" data-id="{{item.id}}" data-type="{{item.articleType}}">
+        <view class="card-title">{{item.title}}</view>
+        <view class="muted">{{item.sourceName}} · {{item.summary}}</view>
+        <view class="tag-row">
+          <view class="tag">{{item.typeText}}</view>
+          <view class="tag">{{item.category}}</view>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

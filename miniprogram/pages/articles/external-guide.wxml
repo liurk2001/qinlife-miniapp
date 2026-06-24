@@ -1,0 +1,21 @@
+<view class="page" wx:if="{{article}}">
+  <view class="hero">
+    <view class="hero-title">{{title}}</view>
+    <view class="hero-subtitle">{{subtitle}}</view>
+  </view>
+  <view class="card section">
+    <view class="card-title">导读</view>
+    <view class="muted">{{guideText}}</view>
+  </view>
+  <scroll-view wx:if="{{hasImages}}" class="article-images" scroll-x enhanced show-scrollbar="{{false}}">
+    <image wx:for="{{images}}" wx:key="*this" class="article-image" src="{{item}}" mode="aspectFill"></image>
+  </scroll-view>
+  <view class="card">
+    <view class="card-title">关联入口</view>
+    <view class="muted">这篇内容与古琴课程、琴宿或游学有关，可继续在小程序内了解。</view>
+    <view class="actions">
+      <view class="button" bindtap="copyLink">复制原文链接</view>
+      <view class="button secondary" bindtap="goTravel">查看游学</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,15 @@
+node_modules/
+**/node_modules/
+dist/
+build/
+.vite/
+.next/
+.env
+.env.local
+*.log
+.DS_Store
+__MACOSX/
+miniprogram/miniprogram_npm/
+miniprogram/typings/
+admin/.vite/
+server/prisma/dev.db

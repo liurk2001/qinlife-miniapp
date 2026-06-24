@@ -1,0 +1,9 @@
+.row {
+  display: flex;
+  justify-content: space-between;
+  margin: 18rpx 0;
+}
+
+.button {
+  margin-top: 18rpx;
+}

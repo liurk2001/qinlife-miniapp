@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>邮箱自动化阅读日报</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #221f1a;
+      --muted: #6f675d;
+      --line: #ded7cc;
+      --paper: #fbfaf6;
+      --panel: #ffffff;
+      --accent: #7c4f2b;
+      --accent-soft: #efe2d3;
+      --green: #486a55;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+
+    .page {
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 48px 0 56px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: center;
+      padding-bottom: 24px;
+      color: var(--muted);
+      font-size: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      color: var(--ink);
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .hero {
+      padding: 40px 0 28px;
+      max-width: 880px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.7;
+    }
+
+    .meta-grid,
+    .content-grid,
+    .project-grid,
+    .note-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .meta-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 28px;
+    }
+
+    .meta-grid div,
+    .panel,
+    .project-card,
+    .note-block {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(43, 35, 25, 0.05);
+    }
+
+    .meta-grid div {
+      padding: 18px 20px;
+    }
+
+    .meta-grid span,
+    .project-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .meta-grid strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 17px;
+    }
+
+    .content-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .project-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-bottom: 18px;
+    }
+
+    .panel,
+    .project-card {
+      padding: 24px;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    ul,
+    ol {
+      margin: 0;
+      padding-left: 1.25em;
+    }
+
+    li + li {
+      margin-top: 8px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+
+    .project-card {
+      display: block;
+      min-height: 250px;
+      color: inherit;
+      text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .project-card h2 {
+      margin-top: 10px;
+    }
+
+    .project-card p {
+      color: var(--muted);
+    }
+
+    .project-card strong {
+      color: var(--accent);
+    }
+
+    .note-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .note-block {
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
+    }
+
+    code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #f1ece4;
+      font-size: 0.92em;
+    }
+
+    .footer-nav {
+      margin-top: 28px;
+    }
+
+    @media (max-width: 780px) {
+      .page {
+        width: min(100% - 28px, 1080px);
+        padding-top: 28px;
+      }
+
+      .topbar,
+      .meta-grid,
+      .content-grid,
+      .project-grid,
+      .note-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        display: grid;
+        gap: 4px;
+      }
+
+      .lead {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">大理和合琴馆自动化</div>
+      <div>生成时间：2026年6月17日 11:09</div>
+    </header>
+    
+      <article class="hero">
+        <p class="eyebrow">Email Automation</p>
+        <h1>邮箱自动化阅读日报</h1>
+        <p class="lead">自动汇总 163 邮箱与 QQ 邮箱中的重要邮件，按待回复、预约咨询、订单线索、资料归档生成一份可阅读 HTML 日报。</p>
+        <div class="meta-grid">
+          <div><span>负责人</span><strong>大理和合琴馆</strong></div>
+          <div><span>生成频率</span><strong>每日 08:30 生成；可追加 18:30 晚间补充版</strong></div>
+        </div>
+      </article>
+
+      <main class="content-grid">
+        <section class="panel">
+          <h2>数据来源</h2>
+          <ul><li>网易邮箱：liurk2001@163.com</li><li>QQ 邮箱：liurk2001@qq.com</li><li>后续可接入 Gmail、企业微信邮箱或后台咨询表单</li></ul>
+        </section>
+
+        <section class="panel">
+          <h2>HTML 输出内容</h2>
+          <ul><li>今日需要回复的邮件清单</li><li>课程、民宿、游学相关线索摘要</li><li>附件与发票类邮件归档索引</li><li>可直接打开阅读的 HTML 文件</li></ul>
+        </section>
+
+        <section class="panel wide">
+          <h2>自动化流程</h2>
+          <ol><li>通过 IMAP 或邮箱服务 API 拉取新邮件元数据。</li><li>按发件人、主题、关键词、是否含附件进行分类。</li><li>只提取必要摘要，不在报告里暴露授权码、密码或完整敏感内容。</li><li>生成 HTML 阅读页，并保留原邮件跳转线索。</li></ol>
+        </section>
+
+        <section class="panel wide">
+          <h2>执行规则</h2>
+          <ul><li>邮箱密码、授权码只放在本机环境变量或系统钥匙串中。</li><li>客户手机号、身份证、付款凭证默认脱敏显示。</li><li>需要人工回复的内容放在最上方。</li><li>营销、验证码、系统通知默认折叠到低优先级区域。</li></ul>
+        </section>
+
+        <section class="panel wide">
+          <h2>阅读页栏目示例</h2>
+          <div class="note-grid">
+        <section class="note-block">
+          <h3>待回复</h3>
+          <ul><li>课程咨询邮件</li><li>民宿档期确认</li><li>游学定制需求</li></ul>
+        </section>
+        <section class="note-block">
+          <h3>需归档</h3>
+          <ul><li>合同附件</li><li>支付凭证</li><li>发票与收据</li></ul>
+        </section></div>
+        </section>
+      </main>
+
+      <nav class="footer-nav">
+        <a href="./index.html">返回自动化项目总览</a>
+      </nav>
+    
+  </div>
+</body>
+</html>

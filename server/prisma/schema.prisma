@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        BigInt   @id @default(autoincrement())
+  openid    String?  @unique @db.VarChar(128)
+  unionid    String?  @db.VarChar(128)
+  nickname  String?  @db.VarChar(128)
+  avatarUrl String?  @map("avatar_url") @db.VarChar(512)
+  phone     String?  @db.VarChar(32)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Admin {
+  id           BigInt   @id @default(autoincrement())
+  username     String   @unique @db.VarChar(64)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  role         String?  @default("admin") @db.VarChar(32)
+  status       String?  @default("active") @db.VarChar(32)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("admins")
+}
+
+model Host {
+  id         BigInt   @id @default(autoincrement())
+  hostType   String   @map("host_type") @db.VarChar(32)
+  name       String   @db.VarChar(128)
+  title      String?  @db.VarChar(255)
+  tags       Json?
+  intro      String?  @db.Text
+  detail     String?  @db.LongText
+  avatarUrl  String?  @map("avatar_url") @db.VarChar(512)
+  coverImage String?  @map("cover_image") @db.VarChar(512)
+  sortOrder  Int?     @default(0) @map("sort_order")
+  status     String?  @default("published") @db.VarChar(32)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("hosts")
+}
+
+model Course {
+  id           BigInt   @id @default(autoincrement())
+  title        String   @db.VarChar(255)
+  courseType   String   @map("course_type") @db.VarChar(64)
+  level        String?  @db.VarChar(64)
+  price        Decimal? @default(0) @db.Decimal(10, 2)
+  depositPrice Decimal? @default(0) @map("deposit_price") @db.Decimal(10, 2)
+  summary      String?  @db.VarChar(512)
+  description  String?  @db.LongText
+  signupCount  Int?     @default(0) @map("signup_count")
+  status       String?  @default("published") @db.VarChar(32)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("courses")
+}

@@ -1,0 +1,16 @@
+{
+  "libVersion": "3.16.2",
+  "projectname": "qinlife-miniapp",
+  "setting": {
+    "urlCheck": false,
+    "coverView": true,
+    "lazyloadPlaceholderEnable": false,
+    "skylineRenderEnable": false,
+    "preloadBackgroundData": false,
+    "autoAudits": false,
+    "showShadowRootInWxmlPanel": true,
+    "compileHotReLoad": true,
+    "useCompilerPlugins": false,
+    "ignoreDevUnusedFiles": true
+  }
+}

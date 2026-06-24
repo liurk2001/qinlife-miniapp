@@ -1,0 +1,26 @@
+<view class="page">
+  <view class="hero">
+    <image class="hero-bg" src="{{section.heroImage}}" mode="aspectFill"></image>
+    <image wx:if="{{titleImage}}" class="hero-title-img" src="{{titleImage}}" mode="widthFix"></image>
+    <view wx:else class="hero-title">{{section.title}}</view>
+    <view class="hero-subtitle">{{section.subtitle}}</view>
+  </view>
+  <view class="actions section">
+    <view class="button" bindtap="custom">定制路线</view>
+    <view class="button secondary" bindtap="custom">与主人沟通</view>
+  </view>
+  <block wx:for="{{routes}}" wx:key="id">
+    <view class="card" bindtap="detail" data-id="{{item.id}}">
+      <image class="item-cover" src="{{item.coverImage}}" mode="aspectFill"></image>
+      <view class="card-title">{{item.title}}</view>
+      <view class="muted">{{item.region}} · {{item.days}} 日 · {{item.summary}}</view>
+      <view class="tag-row">
+        <view class="tag" wx:for="{{item.highlights}}" wx:key="*this">{{item}}</view>
+      </view>
+      <view class="row">
+        <text class="price">¥{{item.price}}起</text>
+        <text class="button small">查看详情</text>
+      </view>
+    </view>
+  </block>
+</view>

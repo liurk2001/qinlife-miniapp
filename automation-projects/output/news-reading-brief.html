@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>新闻自动化阅读简报</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #221f1a;
+      --muted: #6f675d;
+      --line: #ded7cc;
+      --paper: #fbfaf6;
+      --panel: #ffffff;
+      --accent: #7c4f2b;
+      --accent-soft: #efe2d3;
+      --green: #486a55;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+
+    .page {
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 48px 0 56px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: center;
+      padding-bottom: 24px;
+      color: var(--muted);
+      font-size: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      color: var(--ink);
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .hero {
+      padding: 40px 0 28px;
+      max-width: 880px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.7;
+    }
+
+    .meta-grid,
+    .content-grid,
+    .project-grid,
+    .note-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .meta-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 28px;
+    }
+
+    .meta-grid div,
+    .panel,
+    .project-card,
+    .note-block {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(43, 35, 25, 0.05);
+    }
+
+    .meta-grid div {
+      padding: 18px 20px;
+    }
+
+    .meta-grid span,
+    .project-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .meta-grid strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 17px;
+    }
+
+    .content-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .project-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-bottom: 18px;
+    }
+
+    .panel,
+    .project-card {
+      padding: 24px;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    ul,
+    ol {
+      margin: 0;
+      padding-left: 1.25em;
+    }
+
+    li + li {
+      margin-top: 8px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+
+    .project-card {
+      display: block;
+      min-height: 250px;
+      color: inherit;
+      text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .project-card h2 {
+      margin-top: 10px;
+    }
+
+    .project-card p {
+      color: var(--muted);
+    }
+
+    .project-card strong {
+      color: var(--accent);
+    }
+
+    .note-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .note-block {
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
+    }
+
+    code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #f1ece4;
+      font-size: 0.92em;
+    }
+
+    .footer-nav {
+      margin-top: 28px;
+    }
+
+    @media (max-width: 780px) {
+      .page {
+        width: min(100% - 28px, 1080px);
+        padding-top: 28px;
+      }
+
+      .topbar,
+      .meta-grid,
+      .content-grid,
+      .project-grid,
+      .note-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        display: grid;
+        gap: 4px;
+      }
+
+      .lead {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">大理和合琴馆自动化</div>
+      <div>生成时间：2026年6月17日 11:09</div>
+    </header>
+    
+      <article class="hero">
+        <p class="eyebrow">News Automation</p>
+        <h1>新闻自动化阅读简报</h1>
+        <p class="lead">自动抓取适合日常阅读的文化、旅行、古琴、民宿与地方生活资讯，过滤不相关内容后生成简洁 HTML 简报。</p>
+        <div class="meta-grid">
+          <div><span>负责人</span><strong>大理和合琴馆</strong></div>
+          <div><span>生成频率</span><strong>每日 07:30 生成；重大资讯可手动刷新</strong></div>
+        </div>
+      </article>
+
+      <main class="content-grid">
+        <section class="panel">
+          <h2>数据来源</h2>
+          <ul><li>文化艺术资讯源</li><li>大理本地生活与文旅资讯</li><li>古琴、传统音乐、民宿运营相关公开信息</li><li>手工维护的白名单 RSS 或网页来源</li></ul>
+        </section>
+
+        <section class="panel">
+          <h2>HTML 输出内容</h2>
+          <ul><li>5-12 条适合阅读的精选新闻</li><li>每条新闻的标题、摘要、来源、发布日期与原文链接</li><li>按文化、旅行、经营参考分组</li><li>可直接打开阅读的 HTML 文件</li></ul>
+        </section>
+
+        <section class="panel wide">
+          <h2>自动化流程</h2>
+          <ol><li>按白名单来源采集标题、摘要与链接。</li><li>先做来源过滤，再做关键词过滤，最后做人工可读摘要。</li><li>剔除不适合琴馆阅读场景的资讯。</li><li>生成当天新闻阅读 HTML，并保留原文链接。</li></ol>
+        </section>
+
+        <section class="panel wide">
+          <h2>执行规则</h2>
+          <ul><li>新闻自动化不得收录党建、党务、党课、支部、主题教育、红色阵地等相关项目或活动。</li><li>不收录明显广告软文、博彩、医疗夸大宣传和低质转载。</li><li>优先选择文化、音乐、山水旅行、民宿服务和地方生活方式内容。</li><li>外部文章只做导读和原文链接，不复制受版权保护的全文。</li></ul>
+        </section>
+
+        <section class="panel wide">
+          <h2>阅读页栏目示例</h2>
+          <div class="note-grid">
+        <section class="note-block">
+          <h3>文化与古琴</h3>
+          <ul><li>古琴演出与讲座</li><li>传统音乐研究</li><li>非遗与生活美学</li></ul>
+        </section>
+        <section class="note-block">
+          <h3>大理与旅行</h3>
+          <ul><li>本地展览</li><li>民宿体验</li><li>山水路线参考</li></ul>
+        </section></div>
+        </section>
+      </main>
+
+      <nav class="footer-nav">
+        <a href="./index.html">返回自动化项目总览</a>
+      </nav>
+    
+  </div>
+</body>
+</html>

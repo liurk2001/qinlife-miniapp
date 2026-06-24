@@ -1,0 +1,19 @@
+<view class="page" wx:if="{{room}}">
+  <view class="card">
+    <view class="card-title">{{room.name}}</view>
+    <view class="muted">一期先做基础日期选择，库存与节假日调价后台后续增强。</view>
+  </view>
+  <view class="field">
+    <view class="label">入住日期</view>
+    <picker mode="date" bindchange="setCheckIn">
+      <view class="picker">{{checkInText}}</view>
+    </picker>
+  </view>
+  <view class="field">
+    <view class="label">离店日期</view>
+    <picker mode="date" bindchange="setCheckOut">
+      <view class="picker">{{checkOutText}}</view>
+    </picker>
+  </view>
+  <view class="button" bindtap="next">继续预订</view>
+</view>
