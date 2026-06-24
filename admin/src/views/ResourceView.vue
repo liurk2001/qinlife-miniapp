@@ -58,9 +58,11 @@ const editing = ref<Record<string, any> | null>(null);
 const dialogVisible = ref(false);
 const form = reactive<Record<string, any>>({});
 const longFields = ["description", "detail", "content", "guideText", "message", "remark", "followUpNote"];
-const imageFields = ["imageUrl", "coverImage", "images"];
+const imageFields = ["imageUrl", "coverImage", "heroImage", "images", "galleryImages"];
 
 const fieldMap: Record<string, string[]> = {
+  "site-settings": ["key", "qinguanIntro", "hostIntro", "galleryImages", "status"],
+  "content-sections": ["sectionKey", "title", "subtitle", "heroImage", "status"],
   "home-banners": ["title", "subtitle", "imageUrl", "linkType", "linkId", "status"],
   hosts: ["name", "hostType", "title", "tags", "intro", "detail", "coverImage", "status"],
   courses: ["title", "courseType", "level", "price", "depositPrice", "summary", "description", "signupCount", "images", "status"],
@@ -94,7 +96,7 @@ function normalizeForm() {
       if (["price", "depositPrice", "startPrice", "signupCount", "days", "maxGuests", "propertyId", "productId", "totalAmount", "paidAmount", "peopleCount"].includes(key)) {
         return [key, value === "" ? 0 : Number(value)];
       }
-      if (["tags", "highlights", "facilities", "images"].includes(key)) {
+      if (["tags", "highlights", "facilities", "images", "galleryImages"].includes(key)) {
         try {
           return [key, JSON.parse(value)];
         } catch {

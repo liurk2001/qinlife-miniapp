@@ -6,7 +6,9 @@ import ResourceView from "../views/ResourceView.vue";
 
 export const navItems = [
   { path: "/dashboard", label: "数据概览", resource: "" },
-  { path: "/home-banners", label: "首页配置", resource: "home-banners" },
+  { path: "/site-settings", label: "首页文字轮播", resource: "site-settings" },
+  { path: "/content-sections", label: "板块顶部展示", resource: "content-sections" },
+  { path: "/home-banners", label: "首页横幅旧版", resource: "home-banners" },
   { path: "/hosts", label: "主人资料", resource: "hosts" },
   { path: "/courses", label: "古琴课程", resource: "courses" },
   { path: "/stays", label: "民宿产品线", resource: "stays" },

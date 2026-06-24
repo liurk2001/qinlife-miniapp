@@ -12,7 +12,9 @@ const resources: ResourceName[] = [
   "content-sources",
   "inquiries",
   "orders",
-  "home-banners"
+  "home-banners",
+  "site-settings",
+  "content-sections"
 ];
 
 function assertResource(name: string): ResourceName {
@@ -32,6 +34,8 @@ export class AdminController {
       rooms: list("rooms").length,
       routes: list("travel-routes").length,
       articles: list("articles").length,
+      siteSettings: list("site-settings").length,
+      sections: list("content-sections").length,
       inquiries: list("inquiries").length,
       orders: list("orders").length
     };

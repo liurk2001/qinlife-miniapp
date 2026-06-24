@@ -11,7 +11,9 @@ export type ResourceName =
   | "content-sources"
   | "inquiries"
   | "orders"
-  | "home-banners";
+  | "home-banners"
+  | "site-settings"
+  | "content-sections";
 
 type StoreData = Record<ResourceName, Record<string, unknown>[]>;
 
@@ -53,6 +55,52 @@ export const defaultStore: StoreData = {
   orders: [] as Record<string, unknown>[],
   "home-banners": [
     { id: 1, title: "在琴声里生活", subtitle: "在山水间行走，在书房中修心", status: "active" }
+  ],
+  "site-settings": [
+    {
+      id: 1,
+      key: "home",
+      qinguanIntro: "和合琴馆是一处以古琴为核心的东方文人生活空间。这里既有琴课、雅集与诗文，也有书房、庭院、民宿与山水行走，让学习古琴回到安静、审美与日常生活之中。",
+      hostIntro: "琴馆由哲学家、诗人、旅行者与古琴家、诗人、教育者共同经营。一位以思想、诗文和山河路线打开远方，一位以古琴教学、考级辅导和琴学美育照亮近处。",
+      galleryImages: [
+        "/assets/gallery/qinguan-01.jpg",
+        "/assets/gallery/qinguan-02.jpg",
+        "/assets/gallery/qinguan-03.jpg",
+        "/assets/gallery/qinguan-04.jpg",
+        "/assets/gallery/qinguan-05.jpg",
+        "/assets/gallery/qinguan-06.jpg",
+        "/assets/gallery/qinguan-07.jpg",
+        "/assets/gallery/qinguan-08.jpg",
+        "/assets/gallery/qinguan-09.jpg"
+      ],
+      status: "active"
+    }
+  ],
+  "content-sections": [
+    {
+      id: 1,
+      sectionKey: "courses",
+      title: "古琴课程",
+      subtitle: "从体验课到考级、教资与私教，先理解琴，再进入长期练习。",
+      heroImage: "/assets/courses/course-01.jpg",
+      status: "active"
+    },
+    {
+      id: 2,
+      sectionKey: "stays",
+      title: "文人民宿",
+      subtitle: "可以居住的文人书房，也有可以慢下来的田园小院。",
+      heroImage: "/assets/stays/stay-hero.jpg",
+      status: "active"
+    },
+    {
+      id: 3,
+      sectionKey: "travel",
+      title: "游学旅行",
+      subtitle: "古琴学习、诗文讲解、山水行走与私人路线定制。",
+      heroImage: "/assets/travel/travel-hero.jpg",
+      status: "active"
+    }
   ]
 };
 

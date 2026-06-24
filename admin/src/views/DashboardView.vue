@@ -26,6 +26,8 @@ const cards = [
   { key: "rooms", label: "房间" },
   { key: "routes", label: "游学路线" },
   { key: "articles", label: "文章" },
+  { key: "siteSettings", label: "首页配置" },
+  { key: "sections", label: "板块展示" },
   { key: "inquiries", label: "咨询" },
   { key: "orders", label: "订单" }
 ];
