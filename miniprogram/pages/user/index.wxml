@@ -10,7 +10,7 @@
     <input class="input" value="{{phoneInput}}" bindinput="inputPhone" placeholder="请输入手机号或管理账号" />
   </view>
   <view class="section">
-    <view wx:if="{{isAdmin}}" class="card menu admin-menu" bindtap="admin">内容管理后台</view>
+    <view wx:if="{{isAdmin}}" class="card menu admin-menu" bindtap="admin">本地应急工具</view>
     <view class="card menu" bindtap="orders">我的订单</view>
     <view class="card menu" bindtap="custom">我的预约 / 咨询</view>
     <view class="card menu muted">个人信息（第二期）</view>

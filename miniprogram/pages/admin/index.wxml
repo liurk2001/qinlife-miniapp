@@ -1,7 +1,13 @@
 <view class="page" wx:if="{{isAdmin}}">
   <view class="hero">
-    <view class="hero-title">内容管理</view>
-    <view class="hero-subtitle">管理首页、课程、民宿、游学和文库文章。本地预览会立即生效。</view>
+    <view class="hero-title">本地应急工具</view>
+    <view class="hero-subtitle">正式内容请使用网页后台管理；这里只用于无后端时临时查看和恢复小程序本地内容。</view>
+  </view>
+
+  <view class="card notice-card">
+    <view class="card-title">第二期内容来源</view>
+    <view class="muted">后端模式开启后，小程序会优先读取网页后台保存的内容。本页修改只影响当前手机/模拟器的本地缓存，不会同步到服务器。</view>
+    <view class="button secondary emergency-button" bindtap="toggleEmergencyEdit">{{emergencyButtonText}}</view>
   </view>
 
   <scroll-view class="tabs section" scroll-x>
@@ -13,7 +19,7 @@
     <view class="field"><view class="label">琴馆介绍</view><textarea class="textarea" value="{{homeForm.qinguanIntro}}" data-field="qinguanIntro" bindinput="inputHome" /></view>
     <view class="field"><view class="label">主人介绍</view><textarea class="textarea" value="{{homeForm.hostIntro}}" data-field="hostIntro" bindinput="inputHome" /></view>
     <view class="field"><view class="label">首页 9 张图片路径（一行一张）</view><textarea class="textarea image-textarea" value="{{imagesText}}" bindinput="inputImages" /></view>
-    <view class="actions">
+    <view wx:if="{{emergencyEditEnabled}}" class="actions">
       <view class="button" bindtap="chooseImage">添加图片</view>
       <view class="button secondary" bindtap="saveHome">保存首页</view>
     </view>
@@ -25,7 +31,7 @@
       <view class="field"><view class="label">标题</view><input class="input" value="{{sectionForm.title}}" data-field="title" bindinput="inputSection" /></view>
       <view class="field"><view class="label">副标题</view><textarea class="textarea" value="{{sectionForm.subtitle}}" data-field="subtitle" bindinput="inputSection" /></view>
       <view class="field"><view class="label">大图路径</view><input class="input" value="{{sectionForm.heroImage}}" data-field="heroImage" bindinput="inputSection" /></view>
-      <view class="button" bindtap="saveSection">保存顶端展示</view>
+      <view wx:if="{{emergencyEditEnabled}}" class="button" bindtap="saveSection">保存顶端展示</view>
     </view>
 
     <view class="card">
@@ -33,7 +39,7 @@
       <scroll-view class="item-tabs" scroll-x>
         <view class="item-tab {{selectedId == item.id ? 'active' : ''}}" wx:for="{{items}}" wx:key="id" bindtap="selectItem" data-id="{{item.id}}">{{item.displayName}}</view>
       </scroll-view>
-      <view class="actions">
+      <view wx:if="{{emergencyEditEnabled}}" class="actions">
         <view class="button secondary" bindtap="addItem">新增条目</view>
         <view class="button danger" bindtap="deleteItem">删除当前</view>
       </view>
@@ -60,14 +66,14 @@
       <view wx:if="{{isStaysTab}}" class="field"><view class="label">亮点（一行一个）</view><textarea class="textarea" value="{{form.highlightsText}}" data-field="highlightsText" bindinput="inputForm" /></view>
       <view wx:if="{{isTravelTab}}" class="field"><view class="label">亮点（一行一个）</view><textarea class="textarea" value="{{form.highlightsText}}" data-field="highlightsText" bindinput="inputForm" /></view>
       <view class="field"><view class="label">图片路径，最多 {{maxImageCount}} 张（一行一张）</view><textarea class="textarea image-textarea" value="{{imagesText}}" bindinput="inputImages" /></view>
-      <view class="actions">
+      <view wx:if="{{emergencyEditEnabled}}" class="actions">
         <view class="button secondary" bindtap="chooseImage">添加图片</view>
         <view class="button" bindtap="saveItem">保存条目</view>
       </view>
     </view>
   </view>
 
-  <view class="card">
+  <view wx:if="{{emergencyEditEnabled}}" class="card">
     <view class="button danger" bindtap="resetAll">恢复默认内容</view>
   </view>
 </view>

@@ -82,6 +82,8 @@ Page({
     isStaysTab: false,
     isTravelTab: false,
     isArticlesTab: false,
+    emergencyEditEnabled: false,
+    emergencyButtonText: "开启本地应急编辑",
     maxImageCount: 9
   },
   onShow() {
@@ -129,6 +131,13 @@ Page({
   switchTab(event) {
     this.setData({ activeTab: event.currentTarget.dataset.key });
     this.load();
+  },
+  toggleEmergencyEdit() {
+    const enabled = !this.data.emergencyEditEnabled;
+    this.setData({
+      emergencyEditEnabled: enabled,
+      emergencyButtonText: enabled ? "关闭本地应急编辑" : "开启本地应急编辑"
+    });
   },
   selectItem(event) {
     const id = Number(event.currentTarget.dataset.id);
