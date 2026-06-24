@@ -1,4 +1,4 @@
-const { getContent } = require("../../services/content");
+const { getContentAsync } = require("../../services/content");
 
 Page({
   data: {
@@ -6,8 +6,8 @@ Page({
     section: {},
     titleImage: ""
   },
-  onShow() {
-    const content = getContent();
+  async onShow() {
+    const content = await getContentAsync();
     const section = content.sections.stays;
     const titleImage = section.title === "文人民宿" ? "/assets/titles/stays-white.png" : "";
     this.setData({

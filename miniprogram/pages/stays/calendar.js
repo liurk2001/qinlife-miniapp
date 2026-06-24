@@ -1,4 +1,4 @@
-const { getItem } = require("../../services/content");
+const { getItemAsync } = require("../../services/content");
 
 Page({
   data: {
@@ -8,8 +8,8 @@ Page({
     checkInText: "请选择入住日期",
     checkOutText: "请选择离店日期"
   },
-  onLoad(options) {
-    this.setData({ room: getItem("stays", Number(options.roomId || 1)) });
+  async onLoad(options) {
+    this.setData({ room: await getItemAsync("stays", Number(options.roomId || 1)) });
   },
   setCheckIn(event) {
     this.setData({ checkInDate: event.detail.value, checkInText: event.detail.value });

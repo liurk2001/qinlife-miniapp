@@ -1,4 +1,4 @@
-const { getItem } = require("../../services/content");
+const { getItemAsync } = require("../../services/content");
 
 Page({
   data: {
@@ -10,8 +10,8 @@ Page({
     images: [],
     hasImages: false
   },
-  onLoad(options) {
-    const article = getItem("articles", Number(options.id || 1));
+  async onLoad(options) {
+    const article = await getItemAsync("articles", Number(options.id || 1));
     if (!article) {
       wx.showToast({ title: "文章不存在", icon: "none" });
       return;

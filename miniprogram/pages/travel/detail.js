@@ -1,12 +1,12 @@
-const { getItem } = require("../../services/content");
+const { getItemAsync } = require("../../services/content");
 
 Page({
   data: {
     route: null,
     metaText: ""
   },
-  onLoad(options) {
-    const route = getItem("travel", Number(options.id || 1));
+  async onLoad(options) {
+    const route = await getItemAsync("travel", Number(options.id || 1));
     const metaText = route ? `${route.region} · ${route.days} 日 · 定金 ¥${route.depositPrice}` : "";
     this.setData({ route, metaText });
   },

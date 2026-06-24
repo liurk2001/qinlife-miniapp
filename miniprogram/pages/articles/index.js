@@ -1,12 +1,12 @@
-const { getContent } = require("../../services/content");
+const { getContentAsync } = require("../../services/content");
 
 Page({
   data: {
     articles: [],
     titleImage: "/assets/titles/library-white.png"
   },
-  onShow() {
-    const articles = getContent().articles || [];
+  async onShow() {
+    const articles = (await getContentAsync()).articles || [];
     const viewArticles = articles.map((article) => ({
       id: article.id,
       title: article.title,

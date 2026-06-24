@@ -1,4 +1,5 @@
 const STORAGE_KEY = "qinlife_content_v1";
+const app = getApp();
 
 const defaultContent = {
   homeGallery: [
@@ -76,8 +77,68 @@ function normalize(content) {
   return merged;
 }
 
+function remoteEnabled() {
+  return !app.globalData.useMock && !!app.globalData.apiBaseUrl;
+}
+
+function absoluteAssetUrl(src) {
+  if (!src || typeof src !== "string") return src;
+  if (src.indexOf("/api/v1/uploads/") === 0 && app.globalData.apiBaseUrl) {
+    return app.globalData.apiBaseUrl.replace(/\/api\/v1$/, "") + src;
+  }
+  return src;
+}
+
+function normalizeRemoteImages(content) {
+  const next = normalize(content);
+  next.homeGallery = (next.homeGallery || []).map(absoluteAssetUrl);
+  ["courses", "stays", "travel", "articles"].forEach((type) => {
+    next[type] = (next[type] || []).map((item) => {
+      const images = (item.images || []).map(absoluteAssetUrl);
+      return Object.assign({}, item, {
+        images,
+        coverImage: absoluteAssetUrl(item.coverImage || images[0] || "")
+      });
+    });
+  });
+  return next;
+}
+
+function requestContent() {
+  return new Promise((resolve, reject) => {
+    if (!remoteEnabled()) {
+      reject(new Error("remote content disabled"));
+      return;
+    }
+    wx.request({
+      url: `${app.globalData.apiBaseUrl}/content`,
+      timeout: app.globalData.requestTimeout || 1500,
+      success(res) {
+        const body = res.data;
+        if (body && body.code === 0) {
+          resolve(normalizeRemoteImages(body.data));
+          return;
+        }
+        reject(new Error((body && body.message) || "content request failed"));
+      },
+      fail: reject
+    });
+  });
+}
+
 function getContent() {
   return normalize(wx.getStorageSync(STORAGE_KEY));
+}
+
+async function getContentAsync() {
+  if (!remoteEnabled()) {
+    return getContent();
+  }
+  try {
+    return await requestContent();
+  } catch (error) {
+    return getContent();
+  }
 }
 
 function saveContent(content) {
@@ -102,6 +163,11 @@ function getList(type) {
 
 function getItem(type, id) {
   return getList(type).find((item) => Number(item.id) === Number(id));
+}
+
+async function getItemAsync(type, id) {
+  const content = await getContentAsync();
+  return (content[type] || []).find((item) => Number(item.id) === Number(id));
 }
 
 function saveSection(sectionKey, data) {
@@ -143,10 +209,12 @@ function deleteItem(type, id) {
 module.exports = {
   defaultContent,
   getContent,
+  getContentAsync,
   saveContent,
   resetContent,
   getList,
   getItem,
+  getItemAsync,
   saveHome,
   saveGallery,
   saveSection,

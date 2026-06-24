@@ -1,10 +1,10 @@
 const { api } = require("../../services/api");
-const { getItem } = require("../../services/content");
+const { getItemAsync } = require("../../services/content");
 
 function findProduct(productType, productId) {
-  if (productType === "course") return getItem("courses", productId);
-  if (productType === "room") return getItem("stays", productId);
-  if (productType === "travel") return getItem("travel", productId);
+  if (productType === "course") return getItemAsync("courses", productId);
+  if (productType === "room") return getItemAsync("stays", productId);
+  if (productType === "travel") return getItemAsync("travel", productId);
   return undefined;
 }
 
@@ -24,9 +24,9 @@ Page({
       remark: ""
     }
   },
-  onLoad(options) {
+  async onLoad(options) {
     const productType = String(options.productType || "course");
-    const product = findProduct(productType, Number(options.productId || 1));
+    const product = await findProduct(productType, Number(options.productId || 1));
     const amount = product ? product.depositPrice || product.price || product.startPrice || 0 : 0;
     const dateText = options.checkInDate ? `入住：${options.checkInDate} 至 ${options.checkOutDate || ""}` : "";
     this.setData({

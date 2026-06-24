@@ -80,6 +80,8 @@ mysql -u root -p qinlife < database/seed-data.sql
 - 后端内容管理已从纯内存 mock 升级为 JSON 文件持久化，默认写入 `server/data/content-store.json`。
 - 后台新增 `DELETE /api/v1/admin/:resource/:id` 删除接口，以及 `POST /api/v1/admin/uploads` 图片上传接口。
 - 上传图片默认存储在 `server/data/uploads/`，访问地址形如 `/api/v1/uploads/文件名`。
+- 小程序新增远程内容聚合读取：`GET /api/v1/content`，返回首页、课程、民宿、游学和文库文章统一结构。
+- 首页、课程、民宿、游学、文库、详情与确认订单页已接入远程内容优先、本地内容兜底。
 - 小程序默认仍使用本地 mock，避免断网或断 VPN 卡顿；如需打开后端模式，可在开发者工具中写入：
 
 ```js

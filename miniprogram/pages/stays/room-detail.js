@@ -1,12 +1,12 @@
-const { getItem } = require("../../services/content");
+const { getItemAsync } = require("../../services/content");
 
 Page({
   data: {
     room: null,
     infoText: ""
   },
-  onLoad(options) {
-    const room = getItem("stays", Number(options.id || 1));
+  async onLoad(options) {
+    const room = await getItemAsync("stays", Number(options.id || 1));
     const infoText = room ? `${room.areaText} · ${room.bedType} · 可住 ${room.maxGuests} 人` : "";
     this.setData({ room, infoText });
   },

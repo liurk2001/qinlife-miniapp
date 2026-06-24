@@ -1,4 +1,4 @@
-const { getContent } = require("../../services/content");
+const { getContentAsync } = require("../../services/content");
 
 function asThumbs(images) {
   return (images || []).map((src) => ({ src }));
@@ -75,8 +75,8 @@ Page({
   onShow() {
     this.loadContent();
   },
-  loadContent() {
-    const content = getContent();
+  async loadContent() {
+    const content = await getContentAsync();
     const galleryImages = content.homeGallery || [];
     const courses = (content.courses || []).map(withCourseView);
     const stays = (content.stays || []).map(withStayView);
@@ -132,7 +132,7 @@ Page({
     const type = event.currentTarget.dataset.type;
     const key = `${type}Expanded`;
     this.setData({ [key]: !this.data[key] }, () => {
-      this.loadContent();
+      void this.loadContent();
     });
   },
   openArticle(event) {

@@ -1,4 +1,4 @@
-const { getContent } = require("../../services/content");
+const { getContentAsync } = require("../../services/content");
 Page({
   data: {
     tabs: [
@@ -16,8 +16,8 @@ Page({
   onShow() {
     this.loadCourses();
   },
-  loadCourses() {
-    const content = getContent();
+  async loadCourses() {
+    const content = await getContentAsync();
     const courses = this.data.active ? content.courses.filter((item) => item.courseType === this.data.active) : content.courses;
     const section = content.sections.courses;
     const titleImage = section.title === "古琴课程" ? "/assets/titles/courses-white.png" : "";
@@ -25,7 +25,7 @@ Page({
   },
   changeType(event) {
     this.setData({ active: event.currentTarget.dataset.value || "" });
-    this.loadCourses();
+    void this.loadCourses();
   },
   goDetail(event) {
     wx.navigateTo({ url: `/pages/courses/detail?id=${event.currentTarget.dataset.id}` });
