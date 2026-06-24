@@ -7,9 +7,11 @@ build/
 .env
 .env.local
 *.log
+*.tsbuildinfo
 .DS_Store
 __MACOSX/
 miniprogram/miniprogram_npm/
 miniprogram/typings/
 admin/.vite/
+server/data/
 server/prisma/dev.db

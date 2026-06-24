@@ -1,6 +1,6 @@
-import { Body, Controller, Get, NotFoundException, Param, Post, Put, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, UseGuards } from "@nestjs/common";
 import { AdminGuard } from "../common/admin.guard";
-import { create, find, list, ResourceName, update } from "../data/mock-store";
+import { create, find, list, remove, ResourceName, update } from "../data/mock-store";
 
 const resources: ResourceName[] = [
   "hosts",
@@ -57,6 +57,13 @@ export class AdminController {
   @Put(":resource/:id")
   update(@Param("resource") resource: string, @Param("id") id: string, @Body() body: Record<string, unknown>) {
     const row = update(assertResource(resource), Number(id), body);
+    if (!row) throw new NotFoundException("记录不存在");
+    return row;
+  }
+
+  @Delete(":resource/:id")
+  delete(@Param("resource") resource: string, @Param("id") id: string) {
+    const row = remove(assertResource(resource), Number(id));
     if (!row) throw new NotFoundException("记录不存在");
     return row;
   }

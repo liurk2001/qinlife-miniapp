@@ -12,8 +12,30 @@ const {
 
 const app = getApp();
 
-function request() {
-  return Promise.reject(new Error("remote api disabled"));
+function request(url, method = "GET", data) {
+  if (app.globalData.useMock || !app.globalData.apiBaseUrl) {
+    return Promise.reject(new Error("remote api disabled"));
+  }
+  return new Promise((resolve, reject) => {
+    wx.request({
+      url: `${app.globalData.apiBaseUrl}${url}`,
+      method,
+      data,
+      timeout: app.globalData.requestTimeout || 1500,
+      header: {
+        Authorization: app.globalData.token ? `Bearer ${app.globalData.token}` : ""
+      },
+      success(res) {
+        const body = res.data;
+        if (body && body.code === 0) {
+          resolve(body.data);
+          return;
+        }
+        reject(new Error((body && body.message) || "request failed"));
+      },
+      fail: reject
+    });
+  });
 }
 
 async function withFallback(remote, fallback) {

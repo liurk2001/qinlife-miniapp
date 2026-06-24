@@ -39,3 +39,20 @@ export async function createResource(resource: string, data: Record<string, unkn
 export async function updateResource(resource: string, id: number, data: Record<string, unknown>) {
   return http.put<never, Record<string, unknown>>(`/admin/${resource}/${id}`, data);
 }
+
+export async function deleteResource(resource: string, id: number) {
+  return http.delete<never, Record<string, unknown>>(`/admin/${resource}/${id}`);
+}
+
+export async function uploadImage(file: File) {
+  const base64 = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+  return http.post<never, { filename: string; size: number; url: string }>("/admin/uploads", {
+    filename: file.name,
+    base64
+  });
+}

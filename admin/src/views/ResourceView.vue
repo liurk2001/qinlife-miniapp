@@ -21,6 +21,7 @@
         <el-table-column label="操作" width="170">
           <template #default="{ row }">
             <el-button size="small" @click="openEdit(row)">编辑</el-button>
+            <el-button size="small" type="danger" @click="deleteRow(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -30,6 +31,7 @@
       <el-form label-position="top">
         <el-form-item v-for="field in fields" :key="field" :label="field">
           <el-input v-model="form[field]" :type="longFields.includes(field) ? 'textarea' : 'text'" :rows="field === 'content' || field === 'description' ? 5 : 3" />
+          <input v-if="imageFields.includes(field)" class="file-input" type="file" accept="image/*" @change="uploadFieldImage(field, $event)" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -42,9 +44,9 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from "vue";
-import { ElMessage } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 import ShellLayout from "./ShellLayout.vue";
-import { createResource, listResource, updateResource } from "../services/api";
+import { createResource, deleteResource, listResource, updateResource, uploadImage } from "../services/api";
 
 const props = defineProps<{
   resource: string;
@@ -56,15 +58,16 @@ const editing = ref<Record<string, any> | null>(null);
 const dialogVisible = ref(false);
 const form = reactive<Record<string, any>>({});
 const longFields = ["description", "detail", "content", "guideText", "message", "remark", "followUpNote"];
+const imageFields = ["imageUrl", "coverImage", "images"];
 
 const fieldMap: Record<string, string[]> = {
   "home-banners": ["title", "subtitle", "imageUrl", "linkType", "linkId", "status"],
   hosts: ["name", "hostType", "title", "tags", "intro", "detail", "coverImage", "status"],
-  courses: ["title", "courseType", "level", "price", "depositPrice", "summary", "description", "signupCount", "status"],
-  stays: ["name", "propertyType", "areaText", "summary", "description", "startPrice", "highlights", "status"],
-  rooms: ["propertyId", "name", "areaText", "bedType", "maxGuests", "breakfastIncluded", "price", "depositPrice", "summary", "description", "facilities", "status"],
-  "travel-routes": ["title", "routeType", "region", "days", "price", "depositPrice", "summary", "highlights", "signupCount", "status"],
-  articles: ["title", "articleType", "sourceName", "category", "summary", "content", "guideText", "externalUrl", "publishedAt", "status"],
+  courses: ["title", "courseType", "level", "price", "depositPrice", "summary", "description", "signupCount", "images", "status"],
+  stays: ["name", "propertyType", "areaText", "summary", "description", "startPrice", "highlights", "images", "status"],
+  rooms: ["propertyId", "name", "areaText", "bedType", "maxGuests", "breakfastIncluded", "price", "depositPrice", "summary", "description", "facilities", "images", "status"],
+  "travel-routes": ["title", "routeType", "region", "days", "price", "depositPrice", "summary", "highlights", "signupCount", "images", "status"],
+  articles: ["title", "articleType", "sourceName", "category", "summary", "content", "guideText", "externalUrl", "publishedAt", "images", "status"],
   "content-sources": ["name", "sourceType", "description", "homepageUrl", "status"],
   inquiries: ["inquiryType", "name", "phone", "wechat", "peopleCount", "travelTime", "regions", "budget", "message", "status", "followUpNote"],
   orders: ["orderNo", "productType", "productId", "productTitle", "amountType", "totalAmount", "paidAmount", "contactName", "contactPhone", "status", "remark"]
@@ -91,11 +94,11 @@ function normalizeForm() {
       if (["price", "depositPrice", "startPrice", "signupCount", "days", "maxGuests", "propertyId", "productId", "totalAmount", "paidAmount", "peopleCount"].includes(key)) {
         return [key, value === "" ? 0 : Number(value)];
       }
-      if (["tags", "highlights", "facilities"].includes(key)) {
+      if (["tags", "highlights", "facilities", "images"].includes(key)) {
         try {
           return [key, JSON.parse(value)];
         } catch {
-          return [key, String(value).split(/[，,]/).map((item) => item.trim()).filter(Boolean)];
+          return [key, String(value).split(/[，,\n]/).map((item) => item.trim()).filter(Boolean)];
         }
       }
       if (key === "breakfastIncluded") {
@@ -130,6 +133,32 @@ async function save() {
   await load();
 }
 
+async function deleteRow(row: Record<string, any>) {
+  try {
+    await ElMessageBox.confirm("确定删除这条记录吗？", "删除确认", { type: "warning" });
+  } catch {
+    return;
+  }
+  await deleteResource(props.resource, Number(row.id));
+  ElMessage.success("已删除");
+  await load();
+}
+
+async function uploadFieldImage(field: string, event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+  const result = await uploadImage(file);
+  if (field === "images") {
+    const current = String(form[field] || "").trim();
+    form[field] = current ? `${current}\n${result.url}` : result.url;
+  } else {
+    form[field] = result.url;
+  }
+  input.value = "";
+  ElMessage.success("图片已上传");
+}
+
 watch(() => props.resource, load);
 onMounted(load);
 </script>
@@ -142,5 +171,10 @@ p {
 
 h2 {
   margin-bottom: 6px;
+}
+
+.file-input {
+  display: block;
+  margin-top: 8px;
 }
 </style>

@@ -1,3 +1,6 @@
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "fs";
+import { dirname, resolve } from "path";
+
 export type ResourceName =
   | "hosts"
   | "courses"
@@ -10,7 +13,9 @@ export type ResourceName =
   | "orders"
   | "home-banners";
 
-export const store: Record<ResourceName, Record<string, unknown>[]> = {
+type StoreData = Record<ResourceName, Record<string, unknown>[]>;
+
+export const defaultStore: StoreData = {
   hosts: [
     { id: 1, hostType: "male", name: "男主人", title: "哲学家 · 诗人 · 旅行者", tags: ["哲学家", "诗人", "旅行者", "路线规划"], intro: "游历世界50+国家，熟悉中国西部路线，以文字记录思考与行走。", detail: "把山河、诗文与哲思放在一条慢慢行走的路上。", status: "published" },
     { id: 2, hostType: "female", name: "女主人", title: "古琴家 · 诗人 · 教育者", tags: ["古琴家", "诗人", "教育者", "古琴课程"], intro: "以琴修身，以诗抒怀，以教育育人。", detail: "让琴课不只是技巧训练，也是审美、秩序与自我照见。", status: "published" }
@@ -51,26 +56,78 @@ export const store: Record<ResourceName, Record<string, unknown>[]> = {
   ]
 };
 
+const storePath = resolve(process.cwd(), process.env.CONTENT_STORE_PATH || "data/content-store.json");
+let cachedStore: StoreData | null = null;
+
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function normalizeStore(value: Partial<StoreData> | undefined): StoreData {
+  const next = clone(defaultStore);
+  const keys = Object.keys(defaultStore) as ResourceName[];
+  keys.forEach((key) => {
+    const rows = value?.[key];
+    if (Array.isArray(rows)) {
+      next[key] = rows;
+    }
+  });
+  return next;
+}
+
+function readStore(): StoreData {
+  if (cachedStore) return cachedStore;
+  if (existsSync(storePath)) {
+    const raw = readFileSync(storePath, "utf8");
+    cachedStore = normalizeStore(JSON.parse(raw) as Partial<StoreData>);
+    return cachedStore;
+  }
+  cachedStore = clone(defaultStore);
+  persistStore(cachedStore);
+  return cachedStore;
+}
+
+function persistStore(data: StoreData) {
+  mkdirSync(dirname(storePath), { recursive: true });
+  const tmpPath = `${storePath}.tmp`;
+  writeFileSync(tmpPath, `${JSON.stringify(data, null, 2)}\n`, "utf8");
+  renameSync(tmpPath, storePath);
+}
+
 export function list(resource: ResourceName) {
-  return store[resource];
+  return readStore()[resource];
 }
 
 export function find(resource: ResourceName, id: number) {
-  return store[resource].find((item) => Number(item.id) === id);
+  return readStore()[resource].find((item) => Number(item.id) === id);
 }
 
 export function create(resource: ResourceName, payload: Record<string, unknown>) {
+  const store = readStore();
   const rows = store[resource];
   const id = rows.length ? Math.max(...rows.map((item) => Number(item.id))) + 1 : 1;
   const row = { id, status: payload.status || "published", createdAt: new Date().toISOString(), ...payload };
   rows.unshift(row);
+  persistStore(store);
   return row;
 }
 
 export function update(resource: ResourceName, id: number, payload: Record<string, unknown>) {
+  const store = readStore();
   const rows = store[resource];
   const index = rows.findIndex((item) => Number(item.id) === id);
   if (index < 0) return undefined;
   rows[index] = { ...rows[index], ...payload, updatedAt: new Date().toISOString() };
+  persistStore(store);
   return rows[index];
+}
+
+export function remove(resource: ResourceName, id: number) {
+  const store = readStore();
+  const rows = store[resource];
+  const index = rows.findIndex((item) => Number(item.id) === id);
+  if (index < 0) return undefined;
+  const [row] = rows.splice(index, 1);
+  persistStore(store);
+  return row;
 }

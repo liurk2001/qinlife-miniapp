@@ -1,6 +1,6 @@
 # 东方文人生活方式小程序 MVP
 
-本项目按第一期“稳妥 MVP”落地：先跑通品牌展示、内容阅读、咨询表单、简单订单、mock 支付与后台跟进闭环。真实微信登录、手机号授权、微信支付、退款、订阅消息、复杂库存和会员能力放到第二期。
+本项目按第一期“稳妥 MVP”落地：先跑通品牌展示、内容阅读、咨询表单、简单订单、mock 支付与后台跟进闭环。第二期从后端持久化、图片上传和微信登录预留开始，真实支付、退款、订阅消息和复杂库存继续后置。
 
 ## 目录
 
@@ -76,6 +76,18 @@ mysql -u root -p qinlife < database/seed-data.sql
 ```
 
 ## 二期预留
+
+- 后端内容管理已从纯内存 mock 升级为 JSON 文件持久化，默认写入 `server/data/content-store.json`。
+- 后台新增 `DELETE /api/v1/admin/:resource/:id` 删除接口，以及 `POST /api/v1/admin/uploads` 图片上传接口。
+- 上传图片默认存储在 `server/data/uploads/`，访问地址形如 `/api/v1/uploads/文件名`。
+- 小程序默认仍使用本地 mock，避免断网或断 VPN 卡顿；如需打开后端模式，可在开发者工具中写入：
+
+```js
+wx.setStorageSync("qinlifeApiEnabled", true)
+wx.setStorageSync("qinlifeApiBaseUrl", "http://localhost:3000/api/v1")
+```
+
+真机调试时，`localhost` 需要替换为电脑局域网 IP，并确保手机和电脑在同一网络。
 
 - `auth/wechat-login` 当前返回 mock 用户结构，后续接 `wx.login` 换 openid。
 - `payments/wechat/prepay` 当前执行 mock 支付，后续接微信支付 APIv3。
