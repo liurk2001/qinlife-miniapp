@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { dirname, resolve } from "path";
 
 export type ResourceName =
+  | "users"
   | "hosts"
   | "courses"
   | "stays"
@@ -18,6 +19,7 @@ export type ResourceName =
 type StoreData = Record<ResourceName, Record<string, unknown>[]>;
 
 export const defaultStore: StoreData = {
+  users: [] as Record<string, unknown>[],
   hosts: [
     { id: 1, hostType: "male", name: "男主人", title: "哲学家 · 诗人 · 旅行者", tags: ["哲学家", "诗人", "旅行者", "路线规划"], intro: "游历世界50+国家，熟悉中国西部路线，以文字记录思考与行走。", detail: "把山河、诗文与哲思放在一条慢慢行走的路上。", status: "published" },
     { id: 2, hostType: "female", name: "女主人", title: "古琴家 · 诗人 · 教育者", tags: ["古琴家", "诗人", "教育者", "古琴课程"], intro: "以琴修身，以诗抒怀，以教育育人。", detail: "让琴课不只是技巧训练，也是审美、秩序与自我照见。", status: "published" }
@@ -193,6 +195,23 @@ export function remove(resource: ResourceName, id: number) {
   const index = rows.findIndex((item) => Number(item.id) === id);
   if (index < 0) return undefined;
   const [row] = rows.splice(index, 1);
+  persistStore(store);
+  return row;
+}
+
+export function upsertUserByOpenid(openid: string, payload: Record<string, unknown>) {
+  const store = readStore();
+  const rows = store.users;
+  const now = new Date().toISOString();
+  const index = rows.findIndex((item) => String(item.openid || "") === openid);
+  if (index >= 0) {
+    rows[index] = { ...rows[index], ...payload, openid, updatedAt: now };
+    persistStore(store);
+    return rows[index];
+  }
+  const id = rows.length ? Math.max(...rows.map((item) => Number(item.id))) + 1 : 1;
+  const row = { id, openid, nickname: "琴馆访客", status: "active", createdAt: now, ...payload };
+  rows.unshift(row);
   persistStore(store);
   return row;
 }

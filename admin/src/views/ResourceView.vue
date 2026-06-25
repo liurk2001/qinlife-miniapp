@@ -208,6 +208,14 @@ const fieldLabels: Record<string, string> = {
   publishedAt: "发布日期",
   sourceType: "来源类型",
   homepageUrl: "主页链接",
+  openid: "微信 OpenID",
+  unionid: "微信 UnionID",
+  nickname: "昵称",
+  phoneCountryCode: "手机号区号",
+  phoneBoundAt: "手机号绑定时间",
+  lastLoginAt: "最后登录时间",
+  loginMode: "登录方式",
+  phoneAuthMode: "手机号授权方式",
   inquiryType: "咨询类型",
   phone: "手机号",
   wechat: "微信号",
@@ -313,6 +321,7 @@ const statusOptionsByResource: Record<string, { label: string; value: string }[]
 };
 
 const fieldMap: Record<string, string[]> = {
+  users: ["openid", "unionid", "nickname", "phone", "phoneCountryCode", "loginMode", "phoneAuthMode", "lastLoginAt", "phoneBoundAt", "status"],
   "site-settings": ["key", "qinguanIntro", "hostIntro", "galleryImages", "sortOrder", "status"],
   "content-sections": ["sectionKey", "title", "subtitle", "heroImage", "sortOrder", "status"],
   "home-banners": ["title", "subtitle", "imageUrl", "linkType", "linkId", "sortOrder", "status"],
@@ -328,6 +337,7 @@ const fieldMap: Record<string, string[]> = {
 };
 
 const requiredFieldsByResource: Record<string, string[]> = {
+  users: ["openid"],
   "site-settings": ["key", "qinguanIntro"],
   "content-sections": ["sectionKey", "title"],
   "home-banners": ["title"],

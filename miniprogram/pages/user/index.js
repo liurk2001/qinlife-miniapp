@@ -74,7 +74,7 @@ Page({
       iv: detail.iv
     }).then((result) => {
       const phone = result.phone || "";
-      const user = Object.assign({}, this.data.user, { phone: phone || "已授权" });
+      const user = Object.assign({}, this.data.user, result.user || {}, { phone: phone || this.data.user.phone || "已授权" });
       wx.setStorageSync("user", user);
       this.setData({ user });
       wx.showToast({ title: phone ? "手机号已绑定" : "授权已记录" });

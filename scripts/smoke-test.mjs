@@ -22,6 +22,7 @@ const wechatLogin = await call("/auth/wechat-login", {
 });
 const wechatPhone = await call("/auth/wechat-phone", {
   method: "POST",
+  headers: { "Content-Type": "application/json", Authorization: `Bearer ${wechatLogin.token}` },
   body: JSON.stringify({ code: "smoke-phone-code" })
 });
 const adminHeaders = {
@@ -30,6 +31,8 @@ const adminHeaders = {
 };
 
 const home = await call("/home");
+const health = await call("/system/health");
+const readiness = await call("/system/readiness");
 const content = await call("/content");
 const courses = await call("/courses");
 const inquiry = await call("/inquiries", {
@@ -56,6 +59,9 @@ const importPreview = await call("/admin/import/preview", {
   body: JSON.stringify({ backup })
 });
 const section = await call("/admin/content-sections", {
+  headers: adminHeaders
+});
+const users = await call("/admin/users", {
   headers: adminHeaders
 });
 const followedInquiry = await call(`/admin/inquiries/${inquiry.id}`, {
@@ -95,6 +101,9 @@ console.log(JSON.stringify({
   homeBanners: home.banners.length,
   wechatLoginMode: wechatLogin.mode,
   wechatPhoneMode: wechatPhone.mode,
+  users: users.length,
+  healthOk: health.ok,
+  readinessPhase: readiness.phase,
   contentCourses: content.courses.length,
   contentGallery: content.homeGallery.length,
   courses: courses.length,

@@ -5,6 +5,7 @@ import { InquiryController } from "./modules/inquiry.controller";
 import { OrderController } from "./modules/order.controller";
 import { PaymentController } from "./modules/payment.controller";
 import { PublicController } from "./modules/public.controller";
+import { SystemController } from "./modules/system.controller";
 import { UploadController } from "./modules/upload.controller";
 
 @Module({
@@ -14,6 +15,7 @@ import { UploadController } from "./modules/upload.controller";
     InquiryController,
     OrderController,
     PaymentController,
+    SystemController,
     UploadController,
     AdminController
   ]

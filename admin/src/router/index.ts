@@ -16,6 +16,7 @@ export const navItems = [
   { path: "/travel-routes", label: "游学路线", resource: "travel-routes" },
   { path: "/articles", label: "文章管理", resource: "articles" },
   { path: "/content-sources", label: "内容来源", resource: "content-sources" },
+  { path: "/users", label: "用户管理", resource: "users" },
   { path: "/inquiries", label: "咨询管理", resource: "inquiries" },
   { path: "/orders", label: "订单管理", resource: "orders" }
 ];

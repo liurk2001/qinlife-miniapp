@@ -1,5 +1,6 @@
-import { BadRequestException, Body, Controller, Post, UnauthorizedException } from "@nestjs/common";
-import { issueAdminToken } from "../common/token";
+import { BadRequestException, Body, Controller, Headers, Post, UnauthorizedException } from "@nestjs/common";
+import { issueAdminToken, issueUserToken, readUserToken } from "../common/token";
+import { upsertUserByOpenid } from "../data/mock-store";
 
 type WechatSessionResponse = {
   openid?: string;
@@ -9,6 +10,25 @@ type WechatSessionResponse = {
   errmsg?: string;
 };
 
+type WechatAccessTokenResponse = {
+  access_token?: string;
+  expires_in?: number;
+  errcode?: number;
+  errmsg?: string;
+};
+
+type WechatPhoneResponse = {
+  errcode?: number;
+  errmsg?: string;
+  phone_info?: {
+    phoneNumber?: string;
+    purePhoneNumber?: string;
+    countryCode?: string;
+  };
+};
+
+let accessTokenCache: { token: string; expiresAt: number } | null = null;
+
 function wechatAppId() {
   return process.env.WECHAT_APPID || process.env.WECHAT_APP_ID || "";
 }
@@ -17,8 +37,50 @@ function wechatSecret() {
   return process.env.WECHAT_SECRET || process.env.WECHAT_APP_SECRET || "";
 }
 
-function issueUserToken(openid: string) {
-  return `qinlife-user.${Buffer.from(JSON.stringify({ openid, ts: Date.now() })).toString("base64url")}`;
+function bearerToken(header = "") {
+  return header.replace(/^Bearer\s+/i, "");
+}
+
+function wechatConfigured() {
+  return Boolean(wechatAppId() && wechatSecret());
+}
+
+async function fetchWechatAccessToken() {
+  if (accessTokenCache && accessTokenCache.expiresAt > Date.now() + 60_000) {
+    return accessTokenCache.token;
+  }
+  const appid = wechatAppId();
+  const secret = wechatSecret();
+  const url = new URL("https://api.weixin.qq.com/cgi-bin/token");
+  url.searchParams.set("grant_type", "client_credential");
+  url.searchParams.set("appid", appid);
+  url.searchParams.set("secret", secret);
+  const response = await fetch(url);
+  const body = await response.json() as WechatAccessTokenResponse;
+  if (!response.ok || body.errcode || !body.access_token) {
+    throw new UnauthorizedException(body.errmsg || "微信 access_token 获取失败");
+  }
+  accessTokenCache = {
+    token: body.access_token,
+    expiresAt: Date.now() + Math.max(Number(body.expires_in || 7200) - 300, 60) * 1000
+  };
+  return accessTokenCache.token;
+}
+
+async function fetchWechatPhone(code: string) {
+  const accessToken = await fetchWechatAccessToken();
+  const url = new URL("https://api.weixin.qq.com/wxa/business/getuserphonenumber");
+  url.searchParams.set("access_token", accessToken);
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code })
+  });
+  const body = await response.json() as WechatPhoneResponse;
+  if (!response.ok || body.errcode || !body.phone_info?.phoneNumber) {
+    throw new UnauthorizedException(body.errmsg || "手机号授权失败");
+  }
+  return body.phone_info;
 }
 
 @Controller("auth")
@@ -55,40 +117,65 @@ export class AuthController {
         throw new UnauthorizedException(session.errmsg || "微信登录失败");
       }
       const openid = session.openid || "";
+      const user = upsertUserByOpenid(openid, {
+        unionid: session.unionid || "",
+        nickname: "琴馆访客",
+        loginMode: "wechat",
+        lastLoginAt: new Date().toISOString()
+      });
       return {
         token: issueUserToken(openid),
-        user: {
-          id: openid,
-          openid,
-          unionid: session.unionid || "",
-          nickname: "琴馆访客"
-        },
+        user,
         mode: "wechat"
       };
     }
 
+    const mockOpenid = `mock-${body.code}`;
+    const user = upsertUserByOpenid(mockOpenid, {
+      nickname: "琴馆访客",
+      loginMode: "mock",
+      lastLoginAt: new Date().toISOString()
+    });
     return {
-      token: issueUserToken(`mock-${body.code}`),
-      user: {
-        id: `mock-${body.code}`,
-        openid: `mock-${body.code}`,
-        nickname: "琴馆访客"
-      },
+      token: issueUserToken(mockOpenid),
+      user,
       mode: "mock",
       phase: "未配置 WECHAT_APPID/WECHAT_SECRET，当前返回 mock 用户。"
     };
   }
 
   @Post("wechat-phone")
-  wechatPhone(@Body() body: { code?: string; encryptedData?: string; iv?: string }) {
+  async wechatPhone(@Body() body: { code?: string; encryptedData?: string; iv?: string }, @Headers("authorization") authorization?: string) {
     if (!body.code && (!body.encryptedData || !body.iv)) {
       throw new BadRequestException("缺少手机号授权参数");
     }
 
+    const userToken = readUserToken(bearerToken(authorization));
+    if (body.code && wechatConfigured()) {
+      const phoneInfo = await fetchWechatPhone(body.code);
+      const phone = phoneInfo.phoneNumber || phoneInfo.purePhoneNumber || "";
+      const user = userToken?.openid ? upsertUserByOpenid(userToken.openid, {
+        phone,
+        phoneCountryCode: phoneInfo.countryCode || "",
+        phoneBoundAt: new Date().toISOString()
+      }) : undefined;
+      return {
+        phone,
+        countryCode: phoneInfo.countryCode || "",
+        user,
+        mode: "wechat"
+      };
+    }
+
+    const user = userToken?.openid ? upsertUserByOpenid(userToken.openid, {
+      phoneBoundAt: new Date().toISOString(),
+      phoneAuthMode: "mock"
+    }) : undefined;
     return {
       phone: "",
+      user,
       mode: "reserved",
-      phase: "手机号授权接口已预留；正式环境需接入微信 getPhoneNumber code 换取手机号。"
+      phase: "未配置 WECHAT_APPID/WECHAT_SECRET，手机号授权仅记录预留状态。"
     };
   }
 

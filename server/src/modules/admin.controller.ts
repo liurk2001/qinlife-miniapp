@@ -3,6 +3,7 @@ import { AdminGuard } from "../common/admin.guard";
 import { create, exportStore, find, list, normalizeImport, remove, replaceStore, ResourceName, update } from "../data/mock-store";
 
 const resources: ResourceName[] = [
+  "users",
   "hosts",
   "courses",
   "stays",
@@ -51,6 +52,7 @@ export class AdminController {
       articles: list("articles").length,
       siteSettings: list("site-settings").length,
       sections: list("content-sections").length,
+      users: list("users").length,
       inquiries: list("inquiries").length,
       orders: list("orders").length
     };
