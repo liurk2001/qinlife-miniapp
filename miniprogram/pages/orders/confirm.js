@@ -1,5 +1,6 @@
 const { api } = require("../../services/api");
 const { getItemAsync } = require("../../services/content");
+const app = getApp();
 
 function findProduct(productType, productId) {
   if (productType === "course") return getItemAsync("courses", productId);
@@ -22,7 +23,8 @@ Page({
       contactName: "",
       contactPhone: "",
       remark: ""
-    }
+    },
+    isLoggedIn: false
   },
   async onLoad(options) {
     const productType = String(options.productType || "course");
@@ -37,8 +39,12 @@ Page({
       amountText: `应付：¥${amount}`,
       dateText,
       checkInDate: options.checkInDate || "",
-      checkOutDate: options.checkOutDate || ""
+      checkOutDate: options.checkOutDate || "",
+      isLoggedIn: Boolean(app.globalData.token || wx.getStorageSync("token"))
     });
+  },
+  onShow() {
+    this.setData({ isLoggedIn: Boolean(app.globalData.token || wx.getStorageSync("token")) });
   },
   input(event) {
     const field = event.currentTarget.dataset.field;
@@ -47,6 +53,11 @@ Page({
     this.setData({ form });
   },
   submit() {
+    if (!this.data.isLoggedIn) {
+      wx.showToast({ title: "请先登录后再下单", icon: "none" });
+      wx.navigateTo({ url: "/pages/user/index" });
+      return;
+    }
     const { product, productType, form, checkInDate, checkOutDate } = this.data;
     if (!product) {
       wx.showToast({ title: "订单信息缺失", icon: "none" });
@@ -66,6 +77,11 @@ Page({
       checkOutDate
     }).then((order) => {
       wx.navigateTo({ url: `/pages/orders/list?payOrderNo=${order.orderNo}` });
+    }).catch(() => {
+      wx.showToast({ title: "提交失败，请确认已登录", icon: "none" });
     });
+  },
+  goLogin() {
+    wx.navigateTo({ url: "/pages/user/index" });
   }
 });

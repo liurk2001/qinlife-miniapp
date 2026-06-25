@@ -55,6 +55,10 @@ const inquiry = await call("/inquiries", {
   method: "POST",
   body: JSON.stringify({ type: "travel", name: "测试用户", phone: "13800000000", message: "想咨询西部游学" })
 });
+const guestOrderGuard = await callExpectFail("/orders", {
+  method: "POST",
+  body: JSON.stringify({ productType: "course", productId: 1, totalAmount: 380, contactName: "测试用户", contactPhone: "13800000000" })
+});
 const order = await call("/orders", {
   method: "POST",
   headers: { "Content-Type": "application/json", Authorization: `Bearer ${wechatLogin.token}` },
@@ -153,6 +157,7 @@ console.log(JSON.stringify({
   followedInquiryStatus: followedInquiry.status,
   followedInquiryLogs: followedInquiry.statusLogs.length,
   orderNo: order.orderNo,
+  guestOrderGuard,
   myOrders: myOrders.length,
   otherOrders: otherOrders.length,
   publicOrderStatusGuard,

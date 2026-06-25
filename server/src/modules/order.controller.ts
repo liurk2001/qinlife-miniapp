@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, NotFoundException, Param, Post, Put } from "@nestjs/common";
+import { Body, Controller, Get, Headers, NotFoundException, Param, Post, Put, UnauthorizedException } from "@nestjs/common";
 import { readBearerUser } from "../common/token";
 import { assertPublicOrderPatch } from "../domain/order-state";
 import { create, find, list, ResourceName, update } from "../data/mock-store";
@@ -35,6 +35,9 @@ export class OrderController {
   @Post()
   create(@Body() body: Record<string, unknown>, @Headers("authorization") authorization?: string) {
     const user = readBearerUser(authorization);
+    if (!user?.openid) {
+      throw new UnauthorizedException("请先登录后再提交订单");
+    }
     const productType = String(body.productType || "course");
     const productId = Number(body.productId || 0);
     return create("orders", {
@@ -42,8 +45,8 @@ export class OrderController {
       productTitle: body.productTitle || productTitle(productType, productId),
       status: "pending_payment",
       paidAmount: 0,
-      userOpenid: user?.openid || "",
-      userType: user?.openid ? "wechat" : "guest",
+      userOpenid: user.openid,
+      userType: "wechat",
       createdAt: new Date().toISOString(),
       ...body
     });
