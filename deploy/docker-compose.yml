@@ -1,0 +1,27 @@
+name: qinlife
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    container_name: qinlife-api
+    restart: unless-stopped
+    env_file:
+      - ./env.production
+    environment:
+      APP_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      CONTENT_STORE_PATH: data/content-store.json
+      UPLOAD_DIR: data/uploads
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./data:/app/server/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/v1/system/health | grep '\"ok\":true' || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

@@ -26,19 +26,35 @@ APP_ENV
 
 ## 3. 后端部署
 
-可选：
+第三期推荐方案：
 
-- 腾讯云 CloudBase / 云托管
-- 腾讯云 / 阿里云服务器
+- 腾讯云轻量应用服务器
+- Ubuntu 22.04
+- Docker Compose
+- Nginx + HTTPS
+- API 域名：`https://api.dlhhqg.cn/api/v1`
 
 基础要求：
 
 - HTTPS 域名
-- MySQL 数据库
-- 文件存储
+- `api.dlhhqg.cn` 已解析到服务器公网 IP
+- 微信 request 合法域名配置为 `https://api.dlhhqg.cn`
+- 文件存储目录持久化
 - 日志
 - 备份
 - 环境变量管理
+
+当前部署文件：
+
+```text
+deploy/README_TENCENT_LIGHTHOUSE.md
+deploy/docker-compose.yml
+deploy/env.production.example
+deploy/nginx/api.dlhhqg.cn.conf
+server/Dockerfile
+```
+
+当前阶段先使用 JSON 文件持久化内容数据，生产数据目录挂载到 `deploy/data/`。MySQL、对象存储和真实支付在后续阶段接入。
 
 ## 4. 管理后台部署
 

@@ -188,6 +188,17 @@ JWT_SECRET=强随机字符串
 
 补齐后进入网页后台“数据概览”，确认“微信登录”“手机号授权”“服务配置”“小程序发布”为“就绪”，再用微信开发者工具真机调试。微信支付可以暂时保持“待配置”，等正式接 APIv3 时再处理。
 
+生产部署推荐使用腾讯云轻量应用服务器承载 API：
+
+```text
+API 域名：https://api.dlhhqg.cn/api/v1
+部署文档：deploy/README_TENCENT_LIGHTHOUSE.md
+Docker 编排：deploy/docker-compose.yml
+Nginx 模板：deploy/nginx/api.dlhhqg.cn.conf
+```
+
+当前不建议把 NestJS 后端直接放在 Netlify。Netlify 可继续用于静态官网或后台网页，API 服务建议用常驻 Node 运行环境。
+
 ## 合规提醒
 
 页面文案不得使用“包过”“官方授权”“内部通道”“保证通过”等高风险表达。正式上线前需要准备小程序主体、隐私政策、用户协议，并核对住宿、培训、游学相关资质。

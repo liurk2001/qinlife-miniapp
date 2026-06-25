@@ -6,6 +6,8 @@ build/
 .next/
 .env
 .env.local
+deploy/env.production
+deploy/data/
 *.log
 *.tsbuildinfo
 .DS_Store

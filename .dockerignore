@@ -1,0 +1,14 @@
+node_modules
+*/node_modules
+dist
+*/dist
+.git
+.DS_Store
+.env
+.env.*
+!.env.example
+server/data
+deploy/data
+miniprogram/node_modules
+admin/node_modules
+automation-projects/output
