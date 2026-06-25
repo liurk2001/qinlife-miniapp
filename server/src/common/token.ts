@@ -77,3 +77,7 @@ export function readUserToken(token?: string) {
   }
   return null;
 }
+
+export function readBearerUser(authorization = "") {
+  return readUserToken(authorization.replace(/^Bearer\s+/i, ""));
+}

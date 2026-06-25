@@ -32,6 +32,10 @@ const wechatLogin = await call("/auth/wechat-login", {
   method: "POST",
   body: JSON.stringify({ code: "smoke-code" })
 });
+const wechatLoginOther = await call("/auth/wechat-login", {
+  method: "POST",
+  body: JSON.stringify({ code: "smoke-code-other" })
+});
 const wechatPhone = await call("/auth/wechat-phone", {
   method: "POST",
   headers: { "Content-Type": "application/json", Authorization: `Bearer ${wechatLogin.token}` },
@@ -53,11 +57,29 @@ const inquiry = await call("/inquiries", {
 });
 const order = await call("/orders", {
   method: "POST",
+  headers: { "Content-Type": "application/json", Authorization: `Bearer ${wechatLogin.token}` },
   body: JSON.stringify({ productType: "course", productId: 1, totalAmount: 380, contactName: "测试用户", contactPhone: "13800000000" })
+});
+const otherOrder = await call("/orders", {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Authorization: `Bearer ${wechatLoginOther.token}` },
+  body: JSON.stringify({ productType: "course", productId: 2, totalAmount: 500, contactName: "测试用户", contactPhone: "13800000000" })
+});
+const myOrders = await call("/orders", {
+  headers: { "Content-Type": "application/json", Authorization: `Bearer ${wechatLogin.token}` }
+});
+const otherOrders = await call("/orders", {
+  headers: { "Content-Type": "application/json", Authorization: `Bearer ${wechatLoginOther.token}` }
 });
 const publicOrderStatusGuard = await callExpectFail(`/orders/${order.id}`, {
   method: "PUT",
+  headers: { "Content-Type": "application/json", Authorization: `Bearer ${wechatLogin.token}` },
   body: JSON.stringify({ status: "paid", paidAmount: 380 })
+});
+const crossUserOrderGuard = await callExpectFail(`/orders/${otherOrder.id}`, {
+  method: "PUT",
+  headers: { "Content-Type": "application/json", Authorization: `Bearer ${wechatLogin.token}` },
+  body: JSON.stringify({ remark: "不应允许修改别人的订单" })
 });
 const wechatPrepay = await call("/payments/wechat/prepay", {
   method: "POST",
@@ -131,7 +153,10 @@ console.log(JSON.stringify({
   followedInquiryStatus: followedInquiry.status,
   followedInquiryLogs: followedInquiry.statusLogs.length,
   orderNo: order.orderNo,
+  myOrders: myOrders.length,
+  otherOrders: otherOrders.length,
   publicOrderStatusGuard,
+  crossUserOrderGuard,
   wechatPrepayReady: wechatPrepay.ready,
   paidStatus: paid.order.status,
   dashboard,
