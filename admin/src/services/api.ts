@@ -38,6 +38,23 @@ export async function getDashboard() {
   return http.get<never, Record<string, number>>("/admin/dashboard");
 }
 
+export type ReadinessCheck = {
+  ready: boolean;
+  missing: string[];
+  next: string;
+};
+
+export type Readiness = {
+  appEnv: string;
+  publicConfig: Record<string, string>;
+  checks: Record<string, ReadinessCheck>;
+  phase: string;
+};
+
+export async function getReadiness() {
+  return http.get<never, Readiness>("/system/readiness");
+}
+
 export async function exportBackup() {
   return http.get<never, { exportedAt: string; version: string; data: Record<string, unknown[]> }>("/admin/export");
 }

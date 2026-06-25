@@ -16,6 +16,7 @@
 - 新增系统检查接口：
   - `GET /api/v1/system/health`
   - `GET /api/v1/system/readiness`
+- 后台“数据概览”新增“上线联调检查”，可直接查看微信登录、手机号授权、支付、上传、服务配置、小程序发布配置是否齐全。
 - 微信支付接口仍保持安全预备状态：`payments/wechat/prepay` 只检查配置是否齐全，不生成真实支付参数。
 - 订单支付字段已收紧：普通 `/orders/:id` 接口不能修改支付状态、已付金额、支付时间、交易号等字段。
 - 订单状态变更已进入后端状态机：mock 支付只能把“待支付”推进到“已支付”；后台管理可以按允许路径推进确认、完成、取消、退款。
@@ -41,6 +42,19 @@ curl http://localhost:3000/api/v1/system/readiness
 ```
 
 未填写真实微信配置时，`readiness.checks.wechatLogin.ready` 和 `readiness.checks.wechatPhone.ready` 应为 `false`，本地开发仍可继续使用 mock 登录。
+
+真机验证前需要准备：
+
+```text
+WECHAT_APPID=小程序 AppID
+WECHAT_SECRET=小程序 AppSecret
+BASE_API_URL=https://你的后端域名/api/v1
+MINIAPP_REQUEST_DOMAIN=https://你的后端域名
+MINIAPP_PRIVACY_VERSION=微信公众平台隐私保护指引版本号或发布日期
+JWT_SECRET=强随机字符串
+```
+
+填写后进入网页后台“数据概览”，确认“微信登录”“手机号授权”“服务配置”“小程序发布”显示为“就绪”，再用微信开发者工具真机调试。
 
 ## 已知限制
 

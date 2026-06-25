@@ -172,7 +172,21 @@ wx.setStorageSync("qinlifeApiBaseUrl", "http://localhost:3000/api/v1")
 - 订单支付状态由后端状态机保护，普通订单接口不能直接修改支付字段。
 - 小程序端订单已按登录用户隔离，`我的订单` 只返回当前账号创建的订单。
 - 下单已强制登录，未登录用户会被引导先完成微信登录。
+- 后台“数据概览”已加入“上线联调检查”，用于核对微信登录、手机号授权、微信支付、上传目录、服务配置和小程序发布配置。
 - `payments/wechat/prepay` 仍不生成真实支付参数，只返回配置 readiness；正式支付下单、签名、回调验签和退款仍需单独接入。
+
+三期真机联调前，至少需要补齐：
+
+```text
+WECHAT_APPID=小程序 AppID
+WECHAT_SECRET=小程序 AppSecret
+BASE_API_URL=https://你的后端域名/api/v1
+MINIAPP_REQUEST_DOMAIN=https://你的后端域名
+MINIAPP_PRIVACY_VERSION=微信公众平台隐私保护指引版本号或发布日期
+JWT_SECRET=强随机字符串
+```
+
+补齐后进入网页后台“数据概览”，确认“微信登录”“手机号授权”“服务配置”“小程序发布”为“就绪”，再用微信开发者工具真机调试。微信支付可以暂时保持“待配置”，等正式接 APIv3 时再处理。
 
 ## 合规提醒
 

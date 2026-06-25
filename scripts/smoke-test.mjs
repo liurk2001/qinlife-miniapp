@@ -49,6 +49,7 @@ const adminHeaders = {
 const home = await call("/home");
 const health = await call("/system/health");
 const readiness = await call("/system/readiness");
+const readinessCheckCount = Object.keys(readiness.checks || {}).length;
 const content = await call("/content");
 const courses = await call("/courses");
 const inquiry = await call("/inquiries", {
@@ -150,6 +151,7 @@ console.log(JSON.stringify({
   users: users.length,
   healthOk: health.ok,
   readinessPhase: readiness.phase,
+  readinessCheckCount,
   contentCourses: content.courses.length,
   contentGallery: content.homeGallery.length,
   courses: courses.length,

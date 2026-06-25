@@ -18,6 +18,31 @@
       </el-col>
     </el-row>
 
+    <div class="panel readiness">
+      <div class="readiness-header">
+        <div>
+          <h3>上线联调检查</h3>
+          <p class="muted">用于确认微信登录、手机号授权、支付和小程序发布配置是否齐全。</p>
+        </div>
+        <el-tag effect="plain">{{ readiness?.appEnv || "local" }}</el-tag>
+      </div>
+      <el-row :gutter="12">
+        <el-col v-for="item in readinessRows" :key="item.key" :span="8">
+          <div class="readiness-card">
+            <div class="readiness-title">
+              <span>{{ item.label }}</span>
+              <el-tag :type="item.ready ? 'success' : 'warning'" effect="plain">{{ item.ready ? "就绪" : "待配置" }}</el-tag>
+            </div>
+            <div class="muted missing">{{ item.missing.length ? `缺少：${item.missing.join("、")}` : "配置项已填写" }}</div>
+            <div class="muted next">{{ item.next }}</div>
+          </div>
+        </el-col>
+      </el-row>
+      <div v-if="readiness" class="config-row">
+        <span v-for="item in publicConfigRows" :key="item.label" class="config-pill">{{ item.label }}：{{ item.value || "未填写" }}</span>
+      </div>
+    </div>
+
     <el-dialog v-model="importDialogVisible" title="恢复备份预览" width="720px" :close-on-click-modal="!restoring">
       <el-alert title="恢复会用备份文件覆盖当前 JSON 数据。请先确认每项数量变化，再输入确认文字。" type="warning" :closable="false" show-icon />
       <el-table class="import-table" :data="importPreviewRows" stripe>
@@ -40,12 +65,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
 import ShellLayout from "./ShellLayout.vue";
-import { exportBackup, getDashboard, previewImport, restoreImport, type ImportPreview } from "../services/api";
+import { exportBackup, getDashboard, getReadiness, previewImport, restoreImport, type ImportPreview, type Readiness } from "../services/api";
 
 const stats = ref<Record<string, number>>({});
+const readiness = ref<Readiness | null>(null);
 const importInput = ref<HTMLInputElement | null>(null);
 const importDialogVisible = ref(false);
 const importPreviewRows = ref<ImportPreview["resources"]>([]);
@@ -63,8 +89,38 @@ const cards = [
   { key: "orders", label: "订单" }
 ];
 
+const readinessLabels: Record<string, string> = {
+  wechatLogin: "微信登录",
+  wechatPhone: "手机号授权",
+  wechatPayment: "微信支付",
+  localStorage: "图片上传",
+  serverRuntime: "服务配置",
+  miniappRelease: "小程序发布"
+};
+
+const readinessRows = computed(() => Object.entries(readiness.value?.checks || {}).map(([key, value]) => ({
+  key,
+  label: readinessLabels[key] || key,
+  ready: value.ready,
+  missing: value.missing || [],
+  next: value.next || ""
+})));
+
+const publicConfigRows = computed(() => {
+  const config = readiness.value?.publicConfig || {};
+  return [
+    { label: "API", value: config.baseApiUrl },
+    { label: "request 域名", value: config.miniappRequestDomain },
+    { label: "隐私版本", value: config.miniappPrivacyVersion },
+    { label: "AppID", value: config.wechatAppid },
+    { label: "商户号", value: config.wechatMchId }
+  ];
+});
+
 async function load() {
-  stats.value = await getDashboard();
+  const [dashboard, readinessResult] = await Promise.all([getDashboard(), getReadiness()]);
+  stats.value = dashboard;
+  readiness.value = readinessResult;
 }
 
 function downloadJson(filename: string, data: unknown) {
@@ -160,5 +216,61 @@ strong {
   margin-top: 8px;
   font-size: 34px;
   color: #9c6e32;
+}
+
+.readiness {
+  margin-top: 16px;
+}
+
+.readiness-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.readiness-header h3 {
+  margin: 0 0 4px;
+}
+
+.readiness-card {
+  min-height: 132px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1px solid #eadfce;
+  border-radius: 8px;
+  background: #fffdf8;
+}
+
+.readiness-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.missing {
+  margin-top: 10px;
+}
+
+.next {
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+.config-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.config-pill {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f4eadc;
+  color: #6c4b2a;
+  font-size: 12px;
 }
 </style>
