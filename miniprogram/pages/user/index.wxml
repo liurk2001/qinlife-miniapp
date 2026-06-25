@@ -3,7 +3,12 @@
     <view class="avatar">琴</view>
     <view>
       <view class="card-title">{{user.nickname}}</view>
+      <view class="muted">{{loginMode}} · {{user.phone}}</view>
     </view>
+  </view>
+  <view class="card auth-card">
+    <button class="button" bindtap="loginByWechat">微信登录</button>
+    <button class="button ghost" open-type="getPhoneNumber" bindgetphonenumber="bindPhone">授权手机号</button>
   </view>
   <view class="card">
     <view class="label">管理员手机号</view>

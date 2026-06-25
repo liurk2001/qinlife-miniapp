@@ -50,6 +50,23 @@ async function withFallback(remote, fallback) {
 }
 
 const api = {
+  wechatLogin(code) {
+    return withFallback(() => request("/auth/wechat-login", "POST", { code }), () => ({
+      token: `mock-user-${Date.now()}`,
+      user: {
+        id: "mock-openid",
+        openid: "mock-openid",
+        nickname: "琴馆访客"
+      },
+      mode: "local"
+    }));
+  },
+  bindWechatPhone(data) {
+    return withFallback(() => request("/auth/wechat-phone", "POST", data), () => ({
+      phone: "",
+      mode: "local"
+    }));
+  },
   getHome() {
     return withFallback(() => request("/home"), () => ({
       banners: [{ title: "在琴声里生活", subtitle: "在山水间行走，在书房中修心" }],

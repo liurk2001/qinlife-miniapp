@@ -16,6 +16,14 @@ const adminLogin = await call("/auth/admin-login", {
   method: "POST",
   body: JSON.stringify({ username: process.env.ADMIN_USERNAME || "admin", password: process.env.ADMIN_PASSWORD || "admin123456" })
 });
+const wechatLogin = await call("/auth/wechat-login", {
+  method: "POST",
+  body: JSON.stringify({ code: "smoke-code" })
+});
+const wechatPhone = await call("/auth/wechat-phone", {
+  method: "POST",
+  body: JSON.stringify({ code: "smoke-phone-code" })
+});
 const adminHeaders = {
   "Content-Type": "application/json",
   Authorization: `Bearer ${adminLogin.token}`
@@ -85,6 +93,8 @@ const uploaded = await call("/admin/uploads", {
 
 console.log(JSON.stringify({
   homeBanners: home.banners.length,
+  wechatLoginMode: wechatLogin.mode,
+  wechatPhoneMode: wechatPhone.mode,
   contentCourses: content.courses.length,
   contentGallery: content.homeGallery.length,
   courses: courses.length,

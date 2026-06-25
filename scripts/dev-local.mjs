@@ -51,6 +51,8 @@ function run(label, command, args, cwd) {
       ADMIN_DEV_TOKEN: process.env.ADMIN_DEV_TOKEN || "local-admin-token",
       CONTENT_STORE_PATH: process.env.CONTENT_STORE_PATH || "data/content-store.json",
       UPLOAD_DIR: process.env.UPLOAD_DIR || "data/uploads",
+      WECHAT_APPID: process.env.WECHAT_APPID || "",
+      WECHAT_SECRET: process.env.WECHAT_SECRET || "",
       PORT: serverPort,
       HOST: process.env.HOST || "0.0.0.0"
     }

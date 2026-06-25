@@ -143,6 +143,7 @@ mysql -u root -p qinlife < database/seed-data.sql
 - 后台咨询和订单已加入跟进记录：编辑时可填写本次沟通备注，状态变化会追加历史记录，便于后续追踪处理过程。
 - 后台已加入数据导出：数据概览可导出完整 JSON 备份，各资源列表可按当前筛选结果导出 CSV。
 - 后台已加入安全恢复：上传 JSON 备份后先预览各资源条数变化，输入“确认恢复”后才会覆盖当前数据。
+- 微信登录已完成技术预埋：后端配置 `WECHAT_APPID` / `WECHAT_SECRET` 后可用 `wx.login` code 换取 openid；未配置时继续返回 mock 用户。手机号授权接口已预留。
 - 小程序内置“内容管理后台”已降级为“本地应急工具”。正式内容维护以网页后台为准；小程序内的本地修改不会同步到服务器。
 - 小程序默认仍使用本地 mock，避免断网或断 VPN 卡顿；如需打开后端模式，可在开发者工具中写入：
 
@@ -153,7 +154,8 @@ wx.setStorageSync("qinlifeApiBaseUrl", "http://localhost:3000/api/v1")
 
 真机调试时，`localhost` 需要替换为电脑局域网 IP，并确保手机和电脑在同一网络。
 
-- `auth/wechat-login` 当前返回 mock 用户结构，后续接 `wx.login` 换 openid。
+- `auth/wechat-login` 已支持配置后调用微信 code2session；正式上线前需要在微信公众平台配置 AppID、AppSecret、服务器域名和隐私协议。
+- `auth/wechat-phone` 当前为手机号授权预留接口；正式上线前需按微信手机号授权能力补充服务端换取手机号逻辑。
 - `payments/wechat/prepay` 当前执行 mock 支付，后续接微信支付 APIv3。
 - 民宿日历表已建，一期只做基础日期与价格展示，复杂库存扣减后续补。
 - 外部文章默认进入导读页，`web-view` 域名受微信后台配置限制，打不开时复制链接。
