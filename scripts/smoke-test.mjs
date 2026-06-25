@@ -12,7 +12,17 @@ async function call(path, options) {
   return body.data;
 }
 
+const adminLogin = await call("/auth/admin-login", {
+  method: "POST",
+  body: JSON.stringify({ username: process.env.ADMIN_USERNAME || "admin", password: process.env.ADMIN_PASSWORD || "admin123456" })
+});
+const adminHeaders = {
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${adminLogin.token}`
+};
+
 const home = await call("/home");
+const content = await call("/content");
 const courses = await call("/courses");
 const inquiry = await call("/inquiries", {
   method: "POST",
@@ -27,14 +37,65 @@ const paid = await call("/payments/mock-pay", {
   body: JSON.stringify({ orderNo: order.orderNo })
 });
 const dashboard = await call("/admin/dashboard", {
-  headers: { "Content-Type": "application/json", Authorization: "Bearer local-admin-token" }
+  headers: adminHeaders
+});
+const backup = await call("/admin/export", {
+  headers: adminHeaders
+});
+const importPreview = await call("/admin/import/preview", {
+  method: "POST",
+  headers: adminHeaders,
+  body: JSON.stringify({ backup })
+});
+const section = await call("/admin/content-sections", {
+  headers: adminHeaders
+});
+const followedInquiry = await call(`/admin/inquiries/${inquiry.id}`, {
+  method: "PUT",
+  headers: adminHeaders,
+  body: JSON.stringify({
+    status: "contacted",
+    followUpNote: "自动测试跟进记录",
+    statusLogs: [{
+      fromStatus: inquiry.status,
+      toStatus: "contacted",
+      note: "自动测试跟进记录",
+      operator: "smoke-test",
+      createdAt: new Date().toISOString()
+    }]
+  })
+});
+const createdSource = await call("/admin/content-sources", {
+  method: "POST",
+  headers: adminHeaders,
+  body: JSON.stringify({ name: "smoke-test-source", sourceType: "test", description: "自动测试临时数据", status: "inactive" })
+});
+await call(`/admin/content-sources/${createdSource.id}`, {
+  method: "DELETE",
+  headers: adminHeaders
+});
+const uploaded = await call("/admin/uploads", {
+  method: "POST",
+  headers: adminHeaders,
+  body: JSON.stringify({
+    filename: "smoke.png",
+    base64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII="
+  })
 });
 
 console.log(JSON.stringify({
   homeBanners: home.banners.length,
+  contentCourses: content.courses.length,
+  contentGallery: content.homeGallery.length,
   courses: courses.length,
   inquiryStatus: inquiry.status,
+  followedInquiryStatus: followedInquiry.status,
+  followedInquiryLogs: followedInquiry.statusLogs.length,
   orderNo: order.orderNo,
   paidStatus: paid.order.status,
-  dashboard
+  dashboard,
+  backupResources: Object.keys(backup.data).length,
+  importPreviewResources: importPreview.resources.length,
+  sections: section.length,
+  uploaded: uploaded.url
 }, null, 2));

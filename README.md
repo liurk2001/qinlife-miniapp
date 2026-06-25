@@ -58,6 +58,60 @@ node scripts/local-api.mjs
 node scripts/smoke-test.mjs
 ```
 
+## 二期本地联调
+
+第二期推荐使用本地联调脚本同时启动后端和网页后台：
+
+```bash
+cd qinlife-miniapp
+node scripts/dev-local.mjs
+```
+
+如果提示网页后台依赖不完整，先执行一次：
+
+```bash
+npm install
+```
+
+如果当前终端没有全局 `node`，可使用 Codex bundled Node：
+
+```bash
+cd qinlife-miniapp
+/Users/lengyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/dev-local.mjs
+```
+
+启动后：
+
+- 后端 API：`http://localhost:3000/api/v1`
+- 网页后台：`http://localhost:5173`
+- 后台账号：`admin / admin123456`
+
+小程序端推荐进入 `我的`，输入白名单管理号码后打开 `本地联调设置`：
+
+- 默认保持关闭，使用本地内容，避免断网或断 VPN 时卡住。
+- 后端服务启动后，填写 `http://localhost:3000/api/v1`，先点 `测试连接`，成功后再保存开启。
+- 真机调试时如 `localhost` 不通，按脚本提示改成电脑的局域网地址。
+
+也可以在微信开发者工具控制台手动打开小程序后端模式：
+
+```js
+wx.setStorageSync("qinlifeApiEnabled", true)
+wx.setStorageSync("qinlifeApiBaseUrl", "http://localhost:3000/api/v1")
+```
+
+恢复离线模式：
+
+```js
+wx.removeStorageSync("qinlifeApiEnabled")
+wx.removeStorageSync("qinlifeApiBaseUrl")
+```
+
+后端启动后可运行联调检查：
+
+```bash
+node scripts/smoke-test.mjs
+```
+
 ## 默认账号
 
 后台本地开发默认账号来自 `.env`：
@@ -83,6 +137,12 @@ mysql -u root -p qinlife < database/seed-data.sql
 - 小程序新增远程内容聚合读取：`GET /api/v1/content`，返回首页、课程、民宿、游学和文库文章统一结构。
 - 首页、课程、民宿、游学、文库、详情与确认订单页已接入远程内容优先、本地内容兜底。
 - 后台新增“首页文字轮播”和“板块顶部展示”，可管理琴馆介绍、主人介绍、首页 9 图、课程/民宿/游学顶部标题、副标题和大图。
+- 后台文章管理已区分“原创文章”和“外部导读”：原创填写小程序内正文，外部导读填写导读文字和原文链接。
+- 后台资源列表已加入关键词搜索和快速筛选：文章按类型，课程按课程类型，订单/咨询按状态，其它资源按对应类型或状态筛选。
+- 后台内容资源已加入排序和上下架：课程、民宿、游学、文章、主人、板块顶部等可调整展示顺序；隐藏/草稿内容不会返回给小程序前台。
+- 后台咨询和订单已加入跟进记录：编辑时可填写本次沟通备注，状态变化会追加历史记录，便于后续追踪处理过程。
+- 后台已加入数据导出：数据概览可导出完整 JSON 备份，各资源列表可按当前筛选结果导出 CSV。
+- 后台已加入安全恢复：上传 JSON 备份后先预览各资源条数变化，输入“确认恢复”后才会覆盖当前数据。
 - 小程序内置“内容管理后台”已降级为“本地应急工具”。正式内容维护以网页后台为准；小程序内的本地修改不会同步到服务器。
 - 小程序默认仍使用本地 mock，避免断网或断 VPN 卡顿；如需打开后端模式，可在开发者工具中写入：
 

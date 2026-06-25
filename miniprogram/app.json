@@ -16,6 +16,7 @@
     "pages/orders/confirm",
     "pages/orders/list",
     "pages/user/index",
+    "pages/dev-settings/index",
     "pages/admin/index"
   ],
   "window": {

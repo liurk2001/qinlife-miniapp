@@ -4,12 +4,14 @@
   "version": "0.1.0",
   "description": "东方文人生活方式微信小程序 MVP",
   "scripts": {
+    "dev:local": "node scripts/dev-local.mjs",
     "dev:server": "npm --prefix server run start:dev",
     "dev:admin": "npm --prefix admin run dev",
     "build:server": "npm --prefix server run build",
     "build:admin": "npm --prefix admin run build",
     "lint:server": "npm --prefix server run lint",
     "typecheck:admin": "npm --prefix admin run typecheck",
+    "smoke": "node scripts/smoke-test.mjs",
     "automation:html": "node scripts/generate-automation-html.mjs"
   },
   "workspaces": [

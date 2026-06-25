@@ -146,6 +146,22 @@ export function list(resource: ResourceName) {
   return readStore()[resource];
 }
 
+export function exportStore() {
+  return clone(readStore());
+}
+
+export function normalizeImport(value: unknown) {
+  const raw = value && typeof value === "object" && "data" in value ? (value as { data?: unknown }).data : value;
+  return normalizeStore(raw as Partial<StoreData>);
+}
+
+export function replaceStore(value: unknown) {
+  const next = normalizeImport(value);
+  cachedStore = next;
+  persistStore(cachedStore);
+  return clone(cachedStore);
+}
+
 export function find(resource: ResourceName, id: number) {
   return readStore()[resource].find((item) => Number(item.id) === id);
 }
@@ -154,7 +170,8 @@ export function create(resource: ResourceName, payload: Record<string, unknown>)
   const store = readStore();
   const rows = store[resource];
   const id = rows.length ? Math.max(...rows.map((item) => Number(item.id))) + 1 : 1;
-  const row = { id, status: payload.status || "published", createdAt: new Date().toISOString(), ...payload };
+  const sortOrder = payload.sortOrder ?? (rows.length ? Math.max(...rows.map((item) => Number(item.sortOrder ?? item.id ?? 0))) + 10 : 10);
+  const row = { id, sortOrder, status: payload.status || "published", createdAt: new Date().toISOString(), ...payload };
   rows.unshift(row);
   persistStore(store);
   return row;

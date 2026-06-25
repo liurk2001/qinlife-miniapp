@@ -27,6 +27,9 @@ Page({
   admin() {
     wx.navigateTo({ url: "/pages/admin/index" });
   },
+  devSettings() {
+    wx.navigateTo({ url: "/pages/dev-settings/index" });
+  },
   orders() {
     wx.navigateTo({ url: "/pages/orders/list" });
   },

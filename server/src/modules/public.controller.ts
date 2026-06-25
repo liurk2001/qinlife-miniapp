@@ -1,12 +1,32 @@
 import { Controller, Get, NotFoundException, Param, Query } from "@nestjs/common";
 import { find, list } from "../data/mock-store";
 
+function isVisible(item: Record<string, unknown>) {
+  const status = String(item.status || "published");
+  return ["published", "active"].includes(status);
+}
+
+function visibleList(resource: Parameters<typeof list>[0]) {
+  return list(resource)
+    .filter(isVisible)
+    .sort((a, b) => {
+      const orderA = Number(a.sortOrder ?? a.id ?? 0);
+      const orderB = Number(b.sortOrder ?? b.id ?? 0);
+      return orderA - orderB;
+    });
+}
+
+function visibleFind(resource: Parameters<typeof list>[0], id: number) {
+  const row = find(resource, id);
+  return row && isVisible(row) ? row : undefined;
+}
+
 function homeSetting() {
-  return list("site-settings").find((item) => item.key === "home") || {};
+  return visibleList("site-settings").find((item) => item.key === "home") || {};
 }
 
 function sectionSetting(sectionKey: string) {
-  return list("content-sections").find((item) => item.sectionKey === sectionKey) || {};
+  return visibleList("content-sections").find((item) => item.sectionKey === sectionKey) || {};
 }
 
 @Controller()
@@ -14,11 +34,11 @@ export class PublicController {
   @Get("home")
   home() {
     return {
-      banners: list("home-banners"),
-      featuredCourses: list("courses").slice(0, 3),
-      featuredStays: list("stays"),
-      featuredRoutes: list("travel-routes").slice(0, 2),
-      articles: list("articles").slice(0, 3)
+      banners: visibleList("home-banners"),
+      featuredCourses: visibleList("courses").slice(0, 3),
+      featuredStays: visibleList("stays"),
+      featuredRoutes: visibleList("travel-routes").slice(0, 2),
+      articles: visibleList("articles").slice(0, 3)
     };
   }
 
@@ -36,52 +56,52 @@ export class PublicController {
         stays: sectionSetting("stays"),
         travel: sectionSetting("travel")
       },
-      courses: list("courses"),
-      stays: list("stays"),
-      travel: list("travel-routes"),
-      articles: list("articles")
+      courses: visibleList("courses"),
+      stays: visibleList("stays"),
+      travel: visibleList("travel-routes"),
+      articles: visibleList("articles")
     };
   }
 
   @Get("hosts")
   hosts() {
-    return list("hosts");
+    return visibleList("hosts");
   }
 
   @Get("hosts/:id")
   host(@Param("id") id: string) {
-    const row = find("hosts", Number(id));
+    const row = visibleFind("hosts", Number(id));
     if (!row) throw new NotFoundException("主人资料不存在");
     return row;
   }
 
   @Get("courses")
   courses(@Query("type") type?: string) {
-    const rows = list("courses");
+    const rows = visibleList("courses");
     return type ? rows.filter((item) => item.courseType === type) : rows;
   }
 
   @Get("courses/:id")
   course(@Param("id") id: string) {
-    const row = find("courses", Number(id));
+    const row = visibleFind("courses", Number(id));
     if (!row) throw new NotFoundException("课程不存在");
     return row;
   }
 
   @Get("stays")
   stays() {
-    return list("stays");
+    return visibleList("stays");
   }
 
   @Get("rooms")
   rooms(@Query("propertyId") propertyId?: string) {
-    const rows = list("rooms");
+    const rows = visibleList("rooms");
     return propertyId ? rows.filter((item) => Number(item.propertyId) === Number(propertyId)) : rows;
   }
 
   @Get("rooms/:id")
   room(@Param("id") id: string) {
-    const row = find("rooms", Number(id));
+    const row = visibleFind("rooms", Number(id));
     if (!row) throw new NotFoundException("房间不存在");
     return row;
   }
@@ -95,31 +115,31 @@ export class PublicController {
 
   @Get("travel-routes")
   travelRoutes() {
-    return list("travel-routes");
+    return visibleList("travel-routes");
   }
 
   @Get("travel-routes/:id")
   travelRoute(@Param("id") id: string) {
-    const row = find("travel-routes", Number(id));
+    const row = visibleFind("travel-routes", Number(id));
     if (!row) throw new NotFoundException("路线不存在");
     return row;
   }
 
   @Get("articles")
   articles(@Query("sourceType") sourceType?: string) {
-    const rows = list("articles");
+    const rows = visibleList("articles");
     return sourceType ? rows.filter((item) => item.articleType === sourceType) : rows;
   }
 
   @Get("articles/:id")
   article(@Param("id") id: string) {
-    const row = find("articles", Number(id));
+    const row = visibleFind("articles", Number(id));
     if (!row) throw new NotFoundException("文章不存在");
     return row;
   }
 
   @Get("content-sources")
   contentSources() {
-    return list("content-sources");
+    return visibleList("content-sources");
   }
 }

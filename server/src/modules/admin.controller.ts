@@ -1,6 +1,6 @@
-import { Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, UseGuards } from "@nestjs/common";
 import { AdminGuard } from "../common/admin.guard";
-import { create, find, list, remove, ResourceName, update } from "../data/mock-store";
+import { create, exportStore, find, list, normalizeImport, remove, replaceStore, ResourceName, update } from "../data/mock-store";
 
 const resources: ResourceName[] = [
   "hosts",
@@ -24,6 +24,21 @@ function assertResource(name: string): ResourceName {
   return name as ResourceName;
 }
 
+function buildImportPreview(payload: unknown) {
+  const current = exportStore();
+  const incoming = normalizeImport(payload);
+  return resources.map((resource) => {
+    const currentCount = current[resource].length;
+    const incomingCount = incoming[resource].length;
+    return {
+      resource,
+      currentCount,
+      incomingCount,
+      delta: incomingCount - currentCount
+    };
+  });
+}
+
 @Controller("admin")
 @UseGuards(AdminGuard)
 export class AdminController {
@@ -38,6 +53,35 @@ export class AdminController {
       sections: list("content-sections").length,
       inquiries: list("inquiries").length,
       orders: list("orders").length
+    };
+  }
+
+  @Get("export")
+  export() {
+    return {
+      exportedAt: new Date().toISOString(),
+      version: "phase-2-json-store",
+      data: exportStore()
+    };
+  }
+
+  @Post("import/preview")
+  importPreview(@Body() body: Record<string, unknown>) {
+    return {
+      checkedAt: new Date().toISOString(),
+      resources: buildImportPreview(body.backup || body)
+    };
+  }
+
+  @Post("import/restore")
+  importRestore(@Body() body: Record<string, unknown>) {
+    if (body.confirmText !== "确认恢复") {
+      throw new BadRequestException("确认文字不正确");
+    }
+    const restored = replaceStore(body.backup || body);
+    return {
+      restoredAt: new Date().toISOString(),
+      resources: resources.map((resource) => ({ resource, count: restored[resource].length }))
     };
   }
 

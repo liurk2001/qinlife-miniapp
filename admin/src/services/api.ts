@@ -12,10 +12,20 @@ http.interceptors.request.use((config) => {
   return config;
 });
 
-http.interceptors.response.use((response) => {
-  const body = response.data;
-  return body?.code === 0 ? body.data : body;
-});
+http.interceptors.response.use(
+  (response) => {
+    const body = response.data;
+    if (body?.code === 0) return body.data;
+    if (body?.code && body.code !== 0) {
+      return Promise.reject(new Error(body.message || "请求失败"));
+    }
+    return body;
+  },
+  (error) => {
+    const message = error?.response?.data?.message || error?.message || "网络请求失败";
+    return Promise.reject(new Error(message));
+  }
+);
 
 export async function login(username: string, password: string) {
   return http.post<never, { token: string; admin: { username: string; role: string } }>("/auth/admin-login", {
@@ -26,6 +36,26 @@ export async function login(username: string, password: string) {
 
 export async function getDashboard() {
   return http.get<never, Record<string, number>>("/admin/dashboard");
+}
+
+export async function exportBackup() {
+  return http.get<never, { exportedAt: string; version: string; data: Record<string, unknown[]> }>("/admin/export");
+}
+
+export type ImportPreview = {
+  checkedAt: string;
+  resources: { resource: string; currentCount: number; incomingCount: number; delta: number }[];
+};
+
+export async function previewImport(backup: unknown) {
+  return http.post<never, ImportPreview>("/admin/import/preview", { backup });
+}
+
+export async function restoreImport(backup: unknown, confirmText: string) {
+  return http.post<never, { restoredAt: string; resources: { resource: string; count: number }[] }>("/admin/import/restore", {
+    backup,
+    confirmText
+  });
 }
 
 export async function listResource(resource: string) {

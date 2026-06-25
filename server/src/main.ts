@@ -10,7 +10,7 @@ async function bootstrap() {
   app.enableCors();
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.useGlobalInterceptors(new ResponseInterceptor());
-  await app.listen(Number(process.env.PORT || 3000));
+  await app.listen(Number(process.env.PORT || 3000), process.env.HOST || "127.0.0.1");
 }
 
 void bootstrap();
