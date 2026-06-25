@@ -9,6 +9,10 @@ build/
 deploy/env.production
 deploy/cloudbase.env
 deploy/data/
+.cloudbase-home/
+.cloudbase-config/
+.cloudbase-cli/
+.cloudbase-upload/
 *.log
 *.tsbuildinfo
 .DS_Store

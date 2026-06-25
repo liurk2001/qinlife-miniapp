@@ -7,6 +7,9 @@ dist
 .env
 .env.*
 !.env.example
+.cloudbase-home
+.cloudbase-config
+.cloudbase-cli
 server/data
 deploy/data
 miniprogram/node_modules
