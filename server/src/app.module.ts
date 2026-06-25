@@ -14,8 +14,8 @@ import { UploadController } from "./modules/upload.controller";
     InquiryController,
     OrderController,
     PaymentController,
-    AdminController,
-    UploadController
+    UploadController,
+    AdminController
   ]
 })
 export class AppModule {}

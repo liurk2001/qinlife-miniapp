@@ -15,3 +15,4 @@ miniprogram/typings/
 admin/.vite/
 server/data/
 server/prisma/dev.db
+git-backups/
