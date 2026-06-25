@@ -169,6 +169,7 @@ wx.setStorageSync("qinlifeApiBaseUrl", "http://localhost:3000/api/v1")
 - `auth/wechat-phone` 已接入微信 `getPhoneNumber` 服务端换取手机号的真实路径；未配置微信密钥时仍只记录预留状态，不阻塞本地开发。
 - 新增 `GET /api/v1/system/health` 与 `GET /api/v1/system/readiness`，用于检查微信登录、手机号、支付、上传目录等上线配置是否齐全。
 - 后台新增“用户管理”，可查看微信 OpenID、手机号绑定、登录方式与绑定时间。
+- 订单支付状态由后端状态机保护，普通订单接口不能直接修改支付字段。
 - `payments/wechat/prepay` 仍不生成真实支付参数，只返回配置 readiness；正式支付下单、签名、回调验签和退款仍需单独接入。
 
 ## 合规提醒

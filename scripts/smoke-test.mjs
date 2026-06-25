@@ -12,6 +12,18 @@ async function call(path, options) {
   return body.data;
 }
 
+async function callExpectFail(path, options) {
+  const res = await fetch(`${base}${path}`, {
+    headers: { "Content-Type": "application/json" },
+    ...options
+  });
+  if (res.ok) {
+    const body = await res.json();
+    throw new Error(`${path} should fail but passed: ${JSON.stringify(body)}`);
+  }
+  return res.status;
+}
+
 const adminLogin = await call("/auth/admin-login", {
   method: "POST",
   body: JSON.stringify({ username: process.env.ADMIN_USERNAME || "admin", password: process.env.ADMIN_PASSWORD || "admin123456" })
@@ -42,6 +54,14 @@ const inquiry = await call("/inquiries", {
 const order = await call("/orders", {
   method: "POST",
   body: JSON.stringify({ productType: "course", productId: 1, totalAmount: 380, contactName: "测试用户", contactPhone: "13800000000" })
+});
+const publicOrderStatusGuard = await callExpectFail(`/orders/${order.id}`, {
+  method: "PUT",
+  body: JSON.stringify({ status: "paid", paidAmount: 380 })
+});
+const wechatPrepay = await call("/payments/wechat/prepay", {
+  method: "POST",
+  body: JSON.stringify({ orderNo: order.orderNo })
 });
 const paid = await call("/payments/mock-pay", {
   method: "POST",
@@ -111,6 +131,8 @@ console.log(JSON.stringify({
   followedInquiryStatus: followedInquiry.status,
   followedInquiryLogs: followedInquiry.statusLogs.length,
   orderNo: order.orderNo,
+  publicOrderStatusGuard,
+  wechatPrepayReady: wechatPrepay.ready,
   paidStatus: paid.order.status,
   dashboard,
   backupResources: Object.keys(backup.data).length,

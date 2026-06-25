@@ -6,7 +6,8 @@ const statusMap = {
   pending_confirm: "待确认",
   confirmed: "已确认",
   completed: "已完成",
-  cancelled: "已取消"
+  cancelled: "已取消",
+  refunded: "已退款"
 };
 
 Page({

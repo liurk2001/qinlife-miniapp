@@ -316,7 +316,8 @@ const statusOptionsByResource: Record<string, { label: string; value: string }[]
     { label: "待确认", value: "pending_confirm" },
     { label: "已确认", value: "confirmed" },
     { label: "已完成", value: "completed" },
-    { label: "已取消", value: "cancelled" }
+    { label: "已取消", value: "cancelled" },
+    { label: "已退款", value: "refunded" }
   ]
 };
 
@@ -593,7 +594,7 @@ function statusLabel(status: string) {
 function statusType(status: string) {
   if (["published", "active", "paid", "confirmed", "completed", "contacted", "converted"].includes(status)) return "success";
   if (["pending", "pending_payment", "pending_confirm", "draft"].includes(status)) return "warning";
-  if (["cancelled", "invalid", "hidden", "inactive"].includes(status)) return "info";
+  if (["cancelled", "invalid", "hidden", "inactive", "refunded"].includes(status)) return "info";
   return "";
 }
 

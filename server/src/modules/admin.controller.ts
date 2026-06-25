@@ -1,6 +1,7 @@
 import { BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, UseGuards } from "@nestjs/common";
 import { AdminGuard } from "../common/admin.guard";
 import { create, exportStore, find, list, normalizeImport, remove, replaceStore, ResourceName, update } from "../data/mock-store";
+import { updateOrderWithStatusGuard } from "../domain/order-state";
 
 const resources: ResourceName[] = [
   "users",
@@ -106,7 +107,10 @@ export class AdminController {
 
   @Put(":resource/:id")
   update(@Param("resource") resource: string, @Param("id") id: string, @Body() body: Record<string, unknown>) {
-    const row = update(assertResource(resource), Number(id), body);
+    const safeResource = assertResource(resource);
+    const row = safeResource === "orders"
+      ? updateOrderWithStatusGuard(Number(id), body, "admin")
+      : update(safeResource, Number(id), body);
     if (!row) throw new NotFoundException("记录不存在");
     return row;
   }

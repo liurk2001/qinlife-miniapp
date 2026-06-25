@@ -1,4 +1,5 @@
 import { Body, Controller, Get, NotFoundException, Param, Post, Put } from "@nestjs/common";
+import { assertPublicOrderPatch } from "../domain/order-state";
 import { create, find, list, ResourceName, update } from "../data/mock-store";
 
 function productTitle(productType: string, productId: number) {
@@ -37,6 +38,7 @@ export class OrderController {
 
   @Put(":id")
   update(@Param("id") id: string, @Body() body: Record<string, unknown>) {
+    assertPublicOrderPatch(body);
     const row = update("orders", Number(id), body);
     if (!row) throw new NotFoundException("订单不存在");
     return row;
