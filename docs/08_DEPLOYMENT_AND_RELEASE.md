@@ -26,20 +26,19 @@ APP_ENV
 
 ## 3. 后端部署
 
-第三期推荐方案：
+第三期当前推荐方案：
 
-- 腾讯云轻量应用服务器
-- Ubuntu 22.04
-- Docker Compose
-- Nginx + HTTPS
+- 腾讯云开发 CloudBase 云托管
+- 环境 ID：`dlhhqg-v01-d4gb5j8ar90078916`
+- 服务名：`qinlife-api`
 - API 域名：`https://api.dlhhqg.cn/api/v1`
 
 基础要求：
 
 - HTTPS 域名
-- `api.dlhhqg.cn` 已解析到服务器公网 IP
+- `api.dlhhqg.cn` 绑定到 CloudBase 云托管服务
 - 微信 request 合法域名配置为 `https://api.dlhhqg.cn`
-- 文件存储目录持久化
+- CloudBase 环境变量配置完整
 - 日志
 - 备份
 - 环境变量管理
@@ -47,14 +46,22 @@ APP_ENV
 当前部署文件：
 
 ```text
+deploy/README_CLOUDBASE.md
+deploy/cloudbase.env.example
+cloudbaserc.json
+server/Dockerfile
+```
+
+腾讯云轻量应用服务器部署文件仍保留为备选：
+
+```text
 deploy/README_TENCENT_LIGHTHOUSE.md
 deploy/docker-compose.yml
 deploy/env.production.example
 deploy/nginx/api.dlhhqg.cn.conf
-server/Dockerfile
 ```
 
-当前阶段先使用 JSON 文件持久化内容数据，生产数据目录挂载到 `deploy/data/`。MySQL、对象存储和真实支付在后续阶段接入。
+当前阶段先使用容器临时 JSON 文件跑通 API 和微信联调。正式运营前需要迁移到 CloudBase 数据库和云存储，否则容器重启或重新部署可能导致后台新增内容和上传图片丢失。
 
 ## 4. 管理后台部署
 

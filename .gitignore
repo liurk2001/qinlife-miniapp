@@ -7,6 +7,7 @@ build/
 .env
 .env.local
 deploy/env.production
+deploy/cloudbase.env
 deploy/data/
 *.log
 *.tsbuildinfo

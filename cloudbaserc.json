@@ -1,0 +1,48 @@
+{
+  "version": "2.0",
+  "envId": "dlhhqg-v01-d4gb5j8ar90078916",
+  "framework": {
+    "name": "qinlife-api",
+    "plugins": {
+      "qinlife-api": {
+        "use": "@cloudbase/framework-plugin-container",
+        "inputs": {
+          "serviceName": "qinlife-api",
+          "servicePath": "/",
+          "containerPort": 3000,
+          "dockerfilePath": "server/Dockerfile",
+          "buildDir": ".",
+          "cpu": 0.5,
+          "mem": 1,
+          "minNum": 0,
+          "maxNum": 2,
+          "policyType": "low-cost",
+          "envVariables": {
+            "APP_ENV": "production",
+            "NODE_ENV": "production",
+            "HOST": "0.0.0.0",
+            "PORT": "3000",
+            "BASE_API_URL": "https://api.dlhhqg.cn/api/v1",
+            "UPLOAD_URL": "https://api.dlhhqg.cn/api/v1/uploads",
+            "MINIAPP_REQUEST_DOMAIN": "https://api.dlhhqg.cn",
+            "MINIAPP_PRIVACY_VERSION": "{{env.MINIAPP_PRIVACY_VERSION}}",
+            "JWT_SECRET": "{{env.JWT_SECRET}}",
+            "JWT_EXPIRES_IN_SECONDS": "604800",
+            "ADMIN_USERNAME": "{{env.ADMIN_USERNAME}}",
+            "ADMIN_PASSWORD": "{{env.ADMIN_PASSWORD}}",
+            "CONTENT_STORE_PATH": "/tmp/qinlife/content-store.json",
+            "UPLOAD_DIR": "/tmp/qinlife/uploads",
+            "MAX_UPLOAD_BYTES": "5242880",
+            "WECHAT_APPID": "wxde5b380a7efa19c7",
+            "WECHAT_SECRET": "{{env.WECHAT_SECRET}}",
+            "WECHAT_MCH_ID": "{{env.WECHAT_MCH_ID}}",
+            "WECHAT_API_V3_KEY": "{{env.WECHAT_API_V3_KEY}}",
+            "WECHAT_NOTIFY_URL": "{{env.WECHAT_NOTIFY_URL}}",
+            "WECHAT_MCH_SERIAL_NO": "{{env.WECHAT_MCH_SERIAL_NO}}",
+            "WECHAT_PRIVATE_KEY_PATH": "{{env.WECHAT_PRIVATE_KEY_PATH}}"
+          }
+        }
+      }
+    }
+  }
+}
