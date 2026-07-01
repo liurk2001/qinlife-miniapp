@@ -1,6 +1,7 @@
 import { BadRequestException, Body, Controller, Headers, Post, UnauthorizedException } from "@nestjs/common";
 import { issueAdminToken, issueUserToken, readUserToken } from "../common/token";
-import { upsertUserByOpenid } from "../data/mock-store";
+import { verifyAdminPassword } from "../data/admin-credentials";
+import { list, upsertUserByOpenid } from "../data/mock-store";
 
 type WechatSessionResponse = {
   openid?: string;
@@ -28,6 +29,8 @@ type WechatPhoneResponse = {
 };
 
 let accessTokenCache: { token: string; expiresAt: number } | null = null;
+const miniAdminPhones = ["18982339090", "19728723235"];
+const noDeleteMiniAdminPhones = ["19728723235"];
 
 function wechatAppId() {
   return process.env.WECHAT_APPID || process.env.WECHAT_APP_ID || "";
@@ -43,6 +46,26 @@ function bearerToken(header = "") {
 
 function wechatConfigured() {
   return Boolean(wechatAppId() && wechatSecret());
+}
+
+function normalizePhone(phone = "") {
+  return String(phone).replace(/[^\d+]/g, "");
+}
+
+function validateManualProfile(body: { nickname?: string; phone?: string; phoneCountryCode?: string; gender?: string; wechatId?: string }) {
+  const nickname = String(body.nickname || "").trim();
+  const phoneCountryCode = body.phoneCountryCode || "+86";
+  const phone = normalizePhone(body.phone || "");
+  const gender = String(body.gender || "").trim();
+  if (!nickname) throw new BadRequestException("请填写昵称");
+  if (!["男", "女"].includes(gender)) throw new BadRequestException("请选择性别");
+  if (phoneCountryCode === "+86" && !/^1[3-9]\d{9}$/.test(phone)) {
+    throw new BadRequestException("请填写正确的大陆手机号");
+  }
+  if (phoneCountryCode !== "+86" && !/^\d{5,20}$/.test(phone)) {
+    throw new BadRequestException("请填写正确的电话号码");
+  }
+  return { nickname, phone, phoneCountryCode, gender, wechatId: String(body.wechatId || "").trim() };
 }
 
 async function fetchWechatAccessToken() {
@@ -98,10 +121,11 @@ export class AuthController {
   }
 
   @Post("wechat-login")
-  async wechatLogin(@Body() body: { code?: string }) {
+  async wechatLogin(@Body() body: { code?: string; nickname?: string; avatarUrl?: string; phone?: string; phoneCountryCode?: string; gender?: string; wechatId?: string }) {
     if (!body.code) {
       throw new BadRequestException("缺少微信登录 code");
     }
+    const profile = validateManualProfile(body);
 
     const appid = wechatAppId();
     const secret = wechatSecret();
@@ -119,7 +143,12 @@ export class AuthController {
       const openid = session.openid || "";
       const user = upsertUserByOpenid(openid, {
         unionid: session.unionid || "",
-        nickname: "琴馆访客",
+        nickname: profile.nickname,
+        avatarUrl: body.avatarUrl || "",
+        phone: profile.phone,
+        phoneCountryCode: profile.phoneCountryCode,
+        gender: profile.gender,
+        wechatId: profile.wechatId,
         loginMode: "wechat",
         lastLoginAt: new Date().toISOString()
       });
@@ -132,7 +161,12 @@ export class AuthController {
 
     const mockOpenid = `mock-${body.code}`;
     const user = upsertUserByOpenid(mockOpenid, {
-      nickname: "琴馆访客",
+      nickname: profile.nickname,
+      avatarUrl: body.avatarUrl || "",
+      phone: profile.phone,
+      phoneCountryCode: profile.phoneCountryCode,
+      gender: profile.gender,
+      wechatId: profile.wechatId,
       loginMode: "mock",
       lastLoginAt: new Date().toISOString()
     });
@@ -182,15 +216,38 @@ export class AuthController {
   @Post("admin-login")
   adminLogin(@Body() body: { username?: string; password?: string }) {
     const username = process.env.ADMIN_USERNAME || "admin";
-    const password = process.env.ADMIN_PASSWORD || "admin123456";
-    if (body.username !== username || body.password !== password) {
+    if (body.username !== username || !verifyAdminPassword(body.password || "")) {
       throw new UnauthorizedException("账号或密码错误");
     }
     return {
-      token: issueAdminToken(username),
+      token: issueAdminToken(username, { role: "admin", canDelete: true }),
       admin: {
         username,
-        role: "admin"
+        role: "admin",
+        canDelete: true
+      }
+    };
+  }
+
+  @Post("mini-admin-login")
+  miniAdminLogin(@Headers("authorization") authorization?: string) {
+    const userToken = readUserToken(bearerToken(authorization));
+    if (!userToken?.openid) {
+      throw new UnauthorizedException("请先完成小程序登录");
+    }
+    const user = list("users").find((item) => String(item.openid || "") === userToken.openid);
+    const phone = String(user?.phone || "").replace(/\D/g, "");
+    if (!miniAdminPhones.includes(phone)) {
+      throw new UnauthorizedException("当前账号无管理权限");
+    }
+    const canDelete = !noDeleteMiniAdminPhones.includes(phone);
+    return {
+      token: issueAdminToken(`mini-${phone}`, { role: "mini-admin", phone, canDelete }),
+      admin: {
+        username: `mini-${phone}`,
+        role: "mini-admin",
+        phone,
+        canDelete
       }
     };
   }

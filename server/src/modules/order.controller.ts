@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Headers, NotFoundException, Param, Post, Put, UnauthorizedException } from "@nestjs/common";
 import { readBearerUser } from "../common/token";
 import { assertPublicOrderPatch } from "../domain/order-state";
-import { create, find, list, ResourceName, update } from "../data/mock-store";
+import { create, find, list, ResourceName, update, upsertUserByOpenid } from "../data/mock-store";
 
 function productTitle(productType: string, productId: number) {
   const resource: ResourceName = productType === "room" ? "rooms" : productType === "travel" ? "travel-routes" : "courses";
@@ -40,7 +40,7 @@ export class OrderController {
     }
     const productType = String(body.productType || "course");
     const productId = Number(body.productId || 0);
-    return create("orders", {
+    const row = create("orders", {
       orderNo: `QL${Date.now()}`,
       productTitle: body.productTitle || productTitle(productType, productId),
       status: "pending_payment",
@@ -49,7 +49,16 @@ export class OrderController {
       userType: "wechat",
       createdAt: new Date().toISOString(),
       ...body
+    }) as Record<string, unknown>;
+    const userOrders = list("orders").filter((order) => String(order.userOpenid || "") === user.openid);
+    upsertUserByOpenid(user.openid, {
+      orderCount: userOrders.length,
+      lastOrderNo: row.orderNo,
+      lastOrderAt: row.createdAt,
+      lastOrderTitle: row.productTitle,
+      lastOrderStatus: row.status
     });
+    return row;
   }
 
   @Put(":id")

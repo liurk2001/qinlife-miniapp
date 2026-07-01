@@ -1,4 +1,5 @@
 const ADMIN_PHONES = ["18982339090", "67792672", "19728723235"];
+const CLOUDBASE_API_BASE_URL = "https://api.dlhhqg.cn/api/v1";
 const app = getApp();
 
 function cleanBaseUrl(value) {
@@ -22,8 +23,8 @@ Page({
       return;
     }
 
-    const apiBaseUrl = wx.getStorageSync("qinlifeApiBaseUrl") || "";
-    const apiEnabled = wx.getStorageSync("qinlifeApiEnabled") === true;
+    const apiBaseUrl = wx.getStorageSync("qinlifeApiBaseUrl") || CLOUDBASE_API_BASE_URL;
+    const apiEnabled = wx.getStorageSync("qinlifeApiDisabled") !== true;
     this.setData({
       isAdmin: true,
       apiBaseUrl,
@@ -38,7 +39,10 @@ Page({
     this.setData({ apiEnabled: !!event.detail.value });
   },
   useLocalhost() {
-    this.setData({ apiBaseUrl: "http://localhost:3000/api/v1" });
+    this.setData({ apiBaseUrl: CLOUDBASE_API_BASE_URL });
+  },
+  useCloudBase() {
+    this.setData({ apiBaseUrl: CLOUDBASE_API_BASE_URL, apiEnabled: true });
   },
   save() {
     const apiBaseUrl = cleanBaseUrl(this.data.apiBaseUrl);
@@ -46,12 +50,13 @@ Page({
 
     if (apiEnabled) {
       wx.setStorageSync("qinlifeApiEnabled", true);
+      wx.removeStorageSync("qinlifeApiDisabled");
       wx.setStorageSync("qinlifeApiBaseUrl", apiBaseUrl);
       app.globalData.apiBaseUrl = apiBaseUrl;
       app.globalData.useMock = false;
     } else {
       wx.removeStorageSync("qinlifeApiEnabled");
-      wx.removeStorageSync("qinlifeApiBaseUrl");
+      wx.setStorageSync("qinlifeApiDisabled", true);
       app.globalData.apiBaseUrl = "";
       app.globalData.useMock = true;
     }
@@ -76,12 +81,12 @@ Page({
 
     this.setData({ testing: true, statusText: "正在测试后端连接..." });
     wx.request({
-      url: `${apiBaseUrl}/content`,
+      url: `${apiBaseUrl}/system/health`,
       method: "GET",
-      timeout: 1500,
+      timeout: app.globalData.requestTimeout || 5000,
       success: (res) => {
         const body = res.data || {};
-        if (res.statusCode >= 200 && res.statusCode < 300 && body.success !== false) {
+        if (res.statusCode >= 200 && res.statusCode < 300 && body.code === 0) {
           this.setData({ statusText: "连接成功，可以开启后端模式。" });
           wx.showToast({ title: "连接成功" });
           return;

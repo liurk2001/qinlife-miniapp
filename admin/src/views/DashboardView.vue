@@ -10,7 +10,7 @@
       </div>
     </div>
     <el-row :gutter="16">
-      <el-col v-for="item in cards" :key="item.key" :span="6">
+      <el-col v-for="item in cards" :key="item.key" :xs="12" :sm="8" :md="6">
         <div class="panel metric">
           <div class="muted">{{ item.label }}</div>
           <strong>{{ stats[item.key] || 0 }}</strong>
@@ -27,7 +27,7 @@
         <el-tag effect="plain">{{ readiness?.appEnv || "local" }}</el-tag>
       </div>
       <el-row :gutter="12">
-        <el-col v-for="item in readinessRows" :key="item.key" :span="8">
+        <el-col v-for="item in readinessRows" :key="item.key" :xs="24" :md="8">
           <div class="readiness-card">
             <div class="readiness-title">
               <span>{{ item.label }}</span>
@@ -43,7 +43,7 @@
       </div>
     </div>
 
-    <el-dialog v-model="importDialogVisible" title="恢复备份预览" width="720px" :close-on-click-modal="!restoring">
+    <el-dialog v-model="importDialogVisible" title="恢复备份预览" width="min(720px, calc(100vw - 24px))" :close-on-click-modal="!restoring">
       <el-alert title="恢复会用备份文件覆盖当前 JSON 数据。请先确认每项数量变化，再输入确认文字。" type="warning" :closable="false" show-icon />
       <el-table class="import-table" :data="importPreviewRows" stripe>
         <el-table-column prop="resource" label="资源" min-width="180" />
@@ -85,6 +85,9 @@ const cards = [
   { key: "articles", label: "文章" },
   { key: "siteSettings", label: "首页配置" },
   { key: "sections", label: "板块展示" },
+  { key: "websitePages", label: "宣传页文案" },
+  { key: "websiteMedia", label: "宣传页媒体" },
+  { key: "websiteContacts", label: "宣传页联系" },
   { key: "inquiries", label: "咨询" },
   { key: "orders", label: "订单" }
 ];
@@ -192,6 +195,7 @@ h2 {
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -272,5 +276,30 @@ strong {
   background: #f4eadc;
   color: #6c4b2a;
   font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .actions .el-button {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  strong {
+    font-size: 26px;
+  }
+
+  .readiness-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .import-table {
+    overflow-x: auto;
+  }
 }
 </style>

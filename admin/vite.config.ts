@@ -3,6 +3,12 @@ import vue from "@vitejs/plugin-vue";
 
 export default defineConfig({
   plugins: [vue()],
+  base: "/admin/",
+  optimizeDeps: {
+    esbuildOptions: {
+      target: "esnext"
+    }
+  },
   build: {
     target: "esnext"
   },

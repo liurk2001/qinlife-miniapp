@@ -25,6 +25,35 @@ function homeSetting() {
   return visibleList("site-settings").find((item) => item.key === "home") || {};
 }
 
+function homeGallery(home: Record<string, unknown>) {
+  const galleryImages = Array.isArray(home.galleryImages) ? home.galleryImages : [];
+  const bannerImages = visibleList("home-banners")
+    .map((item) => item.imageUrl)
+    .filter(Boolean);
+  return galleryImages.length ? galleryImages : bannerImages;
+}
+
+function homeBanners(home: Record<string, unknown>) {
+  const banners = visibleList("home-banners");
+  const galleryImages = Array.isArray(home.galleryImages) ? home.galleryImages : [];
+  const bannerImages = banners.map((item) => item.imageUrl).filter(Boolean);
+  const imageCount = Math.max(galleryImages.length, bannerImages.length);
+  const sourceImages = Array.from({ length: imageCount }, (_, index) => galleryImages[index] || bannerImages[index]).filter(Boolean);
+  return sourceImages.slice(0, 9).map((imageUrl, index) => {
+    const banner = banners[index] || {};
+    return {
+      id: banner.id || index + 1,
+      title: banner.title !== undefined ? banner.title : "在琴声里生活",
+      subtitle: banner.subtitle !== undefined ? banner.subtitle : "在和合琴馆，听琴、读书、会友，也把生活慢慢安放下来。",
+      imageUrl: banner.imageUrl || imageUrl,
+      linkType: banner.linkType,
+      linkId: banner.linkId,
+      sortOrder: banner.sortOrder ?? (index + 1) * 10,
+      status: banner.status || "active"
+    };
+  });
+}
+
 function sectionSetting(sectionKey: string) {
   return visibleList("content-sections").find((item) => item.sectionKey === sectionKey) || {};
 }
@@ -34,7 +63,7 @@ export class PublicController {
   @Get("home")
   home() {
     return {
-      banners: visibleList("home-banners"),
+      banners: homeBanners(homeSetting()),
       featuredCourses: visibleList("courses").slice(0, 3),
       featuredStays: visibleList("stays"),
       featuredRoutes: visibleList("travel-routes").slice(0, 2),
@@ -46,16 +75,20 @@ export class PublicController {
   content() {
     const home = homeSetting();
     return {
-      homeGallery: home.galleryImages || [],
+      homeGallery: homeGallery(home),
+      homeBanners: homeBanners(home),
       home: {
         qinguanIntro: home.qinguanIntro,
         hostIntro: home.hostIntro
       },
       sections: {
+        qinguan: sectionSetting("qinguan"),
+        hosts: sectionSetting("hosts"),
         courses: sectionSetting("courses"),
         stays: sectionSetting("stays"),
         travel: sectionSetting("travel")
       },
+      qinguanMedia: visibleList("qinguan-media"),
       courses: visibleList("courses"),
       stays: visibleList("stays"),
       travel: visibleList("travel-routes"),
@@ -141,5 +174,19 @@ export class PublicController {
   @Get("content-sources")
   contentSources() {
     return visibleList("content-sources");
+  }
+
+  @Get("qinguan-media")
+  qinguanMedia() {
+    return visibleList("qinguan-media");
+  }
+
+  @Get("website-display")
+  websiteDisplay() {
+    return {
+      pages: visibleList("website-pages"),
+      media: visibleList("website-media"),
+      contacts: visibleList("website-contacts")
+    };
   }
 }

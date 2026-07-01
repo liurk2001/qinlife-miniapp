@@ -9,9 +9,17 @@
     <view class="muted">{{metaText}}</view>
   </view>
   <view class="card">
-    <scroll-view class="detail-images" scroll-x enhanced show-scrollbar="{{false}}">
-      <image wx:for="{{route.images}}" wx:key="*this" class="detail-thumb" src="{{item}}" mode="aspectFill"></image>
-    </scroll-view>
+    <swiper wx:if="{{imageSwiper}}" class="detail-swiper" circular autoplay interval="3600" duration="450">
+      <swiper-item wx:for="{{route.images}}" wx:key="*this">
+        <image class="detail-slide" src="{{item}}" mode="aspectFill" data-url="{{item}}" bindtap="previewImage"></image>
+      </swiper-item>
+    </swiper>
+    <view wx:else class="detail-image-grid">
+      <image wx:for="{{route.images}}" wx:key="*this" class="detail-thumb" src="{{item}}" mode="aspectFill" data-url="{{item}}" bindtap="previewImage"></image>
+    </view>
+    <view wx:if="{{route.longImages && route.longImages.length}}" class="long-image-list">
+      <image wx:for="{{route.longImages}}" wx:key="*this" class="long-image" src="{{item}}" mode="widthFix" data-url="{{item}}" bindtap="previewImage"></image>
+    </view>
     <view class="card-title">路线介绍</view>
     <view class="muted">{{route.description}}</view>
     <view class="tag-row">
@@ -21,5 +29,7 @@
   <view class="actions">
     <view class="button" bindtap="apply">申请游学</view>
     <view class="button secondary" bindtap="custom">定制路线</view>
+    <view class="button secondary" bindtap="toggleFavorite">{{isFavorite ? "已收藏" : "收藏路线"}}</view>
+    <button class="button secondary share-button" open-type="share">分享路线</button>
   </view>
 </view>

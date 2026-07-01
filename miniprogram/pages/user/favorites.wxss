@@ -1,0 +1,18 @@
+.favorite-card {
+  display: flex;
+  gap: 18rpx;
+  margin-bottom: 16rpx;
+}
+
+.cover {
+  flex: 0 0 auto;
+  width: 180rpx;
+  height: 112rpx;
+  border-radius: 8rpx;
+  background: #e8dfd2;
+}
+
+.content {
+  min-width: 0;
+  flex: 1;
+}

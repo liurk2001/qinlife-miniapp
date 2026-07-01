@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/home/index",
+    "pages/qinguan/index",
     "pages/hosts/index",
     "pages/courses/index",
     "pages/courses/detail",
@@ -13,9 +14,11 @@
     "pages/articles/index",
     "pages/articles/detail",
     "pages/articles/external-guide",
+    "pages/articles/webview",
     "pages/orders/confirm",
     "pages/orders/list",
     "pages/user/index",
+    "pages/user/favorites",
     "pages/dev-settings/index",
     "pages/admin/index"
   ],

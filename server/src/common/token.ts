@@ -6,6 +6,9 @@ const USER_TOKEN_PREFIX = "qinlife-user.";
 type TokenPayload = {
   type: "admin" | "user";
   username?: string;
+  role?: string;
+  phone?: string;
+  canDelete?: boolean;
   openid?: string;
   ts: number;
   exp: number;
@@ -47,8 +50,8 @@ function readToken(prefix: string, token?: string): TokenPayload | null {
   }
 }
 
-export function issueAdminToken(username: string) {
-  return issueToken(ADMIN_TOKEN_PREFIX, { type: "admin", username });
+export function issueAdminToken(username: string, options: { role?: string; phone?: string; canDelete?: boolean } = {}) {
+  return issueToken(ADMIN_TOKEN_PREFIX, { type: "admin", username, ...options });
 }
 
 export function issueUserToken(openid: string) {
@@ -61,6 +64,18 @@ export function isAdminToken(token?: string) {
   const payload = readToken(ADMIN_TOKEN_PREFIX, token);
   if (payload?.type === "admin" && payload.username) return true;
   return token.startsWith(ADMIN_TOKEN_PREFIX) && !token.includes(".");
+}
+
+export function readAdminToken(token?: string) {
+  const payload = readToken(ADMIN_TOKEN_PREFIX, token);
+  if (payload?.type === "admin" && payload.username) return payload;
+  if (process.env.ADMIN_DEV_TOKEN && token === process.env.ADMIN_DEV_TOKEN) {
+    return { type: "admin" as const, username: "dev-token", role: "admin", canDelete: true, ts: 0, exp: 0 };
+  }
+  if (token?.startsWith(ADMIN_TOKEN_PREFIX) && !token.includes(".")) {
+    return { type: "admin" as const, username: "legacy-admin", role: "admin", canDelete: true, ts: 0, exp: 0 };
+  }
+  return null;
 }
 
 export function readUserToken(token?: string) {

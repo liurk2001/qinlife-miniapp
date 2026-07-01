@@ -1,15 +1,15 @@
 <view class="page">
   <view class="gallery-hero">
-    <swiper class="gallery-swiper" current="{{galleryIndex}}" bindchange="galleryChange" circular="{{false}}" autoplay="{{false}}" indicator-dots="{{false}}">
-      <swiper-item wx:for="{{galleryImages}}" wx:key="*this">
-        <image class="gallery-image" src="{{item}}" mode="aspectFill"></image>
+    <swiper class="gallery-swiper" current-item-id="{{galleryCurrentId}}" bindchange="galleryChange" circular="{{true}}" autoplay="{{galleryAutoplay}}" interval="4200" duration="500" indicator-dots="{{false}}">
+      <swiper-item wx:for="{{galleryBanners}}" wx:key="_carouselId" item-id="{{item._carouselId}}">
+        <image class="gallery-image" src="{{item.imageUrl}}" mode="aspectFill"></image>
       </swiper-item>
     </swiper>
-    <view class="hero-copy">
-      <image class="hero-title-image life-title-image" src="{{lifeTitleImage}}" mode="widthFix"></image>
-      <view class="hero-subtitle">在和合琴馆，听琴、读书、会友，也把生活慢慢安放下来。</view>
+    <view wx:if="{{bannerTitle || bannerSubtitle}}" class="hero-copy">
+      <view wx:if="{{bannerTitle}}" class="hero-title li-title">{{bannerTitle}}</view>
+      <view wx:if="{{bannerSubtitle}}" class="hero-subtitle">{{bannerSubtitle}}</view>
     </view>
-    <view class="gallery-count">9 张琴馆照片</view>
+    <view class="gallery-count">{{galleryImages.length}} 张琴馆照片</view>
   </view>
 
   <scroll-view class="gallery-strip" scroll-x enhanced show-scrollbar="{{false}}">
@@ -18,12 +18,13 @@
 
   <view class="home-item section">
     <image class="section-title-image qinguan-title-image" src="{{qinguanTitleImage}}" mode="widthFix"></image>
-    <view class="card intro-card">
-      <view class="card-title kai-title">琴馆介绍</view>
+    <view class="card intro-card" bindtap="go" data-url="/pages/qinguan/index">
+      <view class="card-title kai-title">{{qinguanCardTitle}}</view>
       <view class="muted">{{qinguanIntro}}</view>
+      <view class="text-link">查看琴馆影像</view>
     </view>
     <view class="card intro-card" bindtap="go" data-url="/pages/hosts/index">
-      <view class="card-title kai-title">主人介绍</view>
+      <view class="card-title kai-title">{{hostsCardTitle}}</view>
       <view class="muted">{{hostIntro}}</view>
       <view class="text-link">查看主人故事</view>
     </view>

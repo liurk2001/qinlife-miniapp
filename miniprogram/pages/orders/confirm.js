@@ -1,6 +1,6 @@
 const { api } = require("../../services/api");
 const { getItemAsync } = require("../../services/content");
-const app = getApp();
+const { ensureWechatLogin, getStoredUser, hasWechatAccount, isLoggedIn, normalizePhone } = require("../../utils/auth");
 
 function findProduct(productType, productId) {
   if (productType === "course") return getItemAsync("courses", productId);
@@ -11,6 +11,7 @@ function findProduct(productType, productId) {
 
 Page({
   data: {
+    phonePrefixes: ["+86", "+852", "+853", "+886", "+1", "+44", "+61", "+81", "+82", "+65", "+60", "+66"],
     productType: "course",
     product: null,
     productTitle: "",
@@ -21,6 +22,7 @@ Page({
     checkOutDate: "",
     form: {
       contactName: "",
+      phonePrefix: "+86",
       contactPhone: "",
       remark: ""
     },
@@ -40,48 +42,100 @@ Page({
       dateText,
       checkInDate: options.checkInDate || "",
       checkOutDate: options.checkOutDate || "",
-      isLoggedIn: Boolean(app.globalData.token || wx.getStorageSync("token"))
+      isLoggedIn: isLoggedIn()
     });
   },
   onShow() {
-    this.setData({ isLoggedIn: Boolean(app.globalData.token || wx.getStorageSync("token")) });
+    const patch = { isLoggedIn: isLoggedIn() };
+    if (hasWechatAccount()) {
+      const user = getStoredUser();
+      patch.form = Object.assign({}, this.data.form, {
+        contactName: this.data.form.contactName || user.nickname || "",
+        phonePrefix: user.phoneCountryCode || "+86",
+        contactPhone: this.data.form.contactPhone || normalizePhone(user.phone)
+      });
+    }
+    this.setData(patch);
   },
   input(event) {
     const field = event.currentTarget.dataset.field;
     const form = Object.assign({}, this.data.form);
-    form[field] = event.detail.value;
+    form[field] = field === "contactPhone" ? this.normalizePhone(event.detail.value) : event.detail.value;
     this.setData({ form });
   },
-  submit() {
-    if (!this.data.isLoggedIn) {
-      wx.showToast({ title: "请先登录后再下单", icon: "none" });
-      wx.navigateTo({ url: "/pages/user/index" });
-      return;
-    }
+  normalizePhone(value) {
+    const digits = String(value || "").replace(/\D/g, "");
+    return this.data.form.phonePrefix === "+86" ? digits.slice(0, 11) : digits.slice(0, 20);
+  },
+  pickPhonePrefix(event) {
+    const phonePrefix = this.data.phonePrefixes[Number(event.detail.value || 0)];
+    const form = Object.assign({}, this.data.form, { phonePrefix });
+    form.contactPhone = phonePrefix === "+86" ? String(form.contactPhone || "").slice(0, 11) : form.contactPhone;
+    this.setData({ form });
+  },
+  phoneValidationMessage() {
+    const phone = String(this.data.form.contactPhone || "");
+    if (!phone) return "请填写联系电话";
+    if (this.data.form.phonePrefix === "+86" && phone.length !== 11) return "中国大陆手机号需填写 11 位";
+    return "";
+  },
+  async submit() {
     const { product, productType, form, checkInDate, checkOutDate } = this.data;
     if (!product) {
       wx.showToast({ title: "订单信息缺失", icon: "none" });
       return;
     }
+    const phoneMessage = this.phoneValidationMessage();
+    if (phoneMessage) {
+      wx.showToast({ title: phoneMessage, icon: "none" });
+      return;
+    }
+    if (!this.data.isLoggedIn) {
+      try {
+        await ensureWechatLogin({
+          content: "登录后订单会绑定到当前微信账号，方便后续支付和确认。"
+        });
+        this.setData({ isLoggedIn: isLoggedIn() });
+      } catch (error) {
+        if ((error.message || "").indexOf("请在“我的”页面") >= 0 || (error.message || "").indexOf("已取消") >= 0) {
+          return;
+        }
+        wx.showModal({
+          title: "微信登录失败",
+          content: error.message || "请确认小程序 AppID 与后台配置一致后再提交。",
+          showCancel: false
+        });
+        return;
+      }
+    }
     const amount = product.depositPrice || product.price || product.startPrice || 0;
-    api.createOrder({
-      productType,
-      productId: product.id,
-      productTitle: product.title || product.name,
-      amountType: product.depositPrice ? "deposit" : "full",
-      totalAmount: amount,
-      contactName: form.contactName,
-      contactPhone: form.contactPhone,
-      remark: form.remark,
-      checkInDate,
-      checkOutDate
-    }).then((order) => {
+    try {
+      const order = await api.createOrder({
+        productType,
+        productId: product.id,
+        productTitle: product.title || product.name,
+        amountType: product.depositPrice ? "deposit" : "full",
+        totalAmount: amount,
+        contactName: form.contactName,
+        contactPhone: `${form.phonePrefix} ${form.contactPhone}`,
+        remark: form.remark,
+        checkInDate,
+        checkOutDate
+      });
       wx.navigateTo({ url: `/pages/orders/list?payOrderNo=${order.orderNo}` });
-    }).catch(() => {
-      wx.showToast({ title: "提交失败，请确认已登录", icon: "none" });
-    });
+    } catch (error) {
+      wx.showModal({
+        title: "提交失败",
+        content: error.message || "请确认已微信登录后再提交。",
+        showCancel: false
+      });
+    }
   },
   goLogin() {
-    wx.navigateTo({ url: "/pages/user/index" });
+    ensureWechatLogin({
+      content: "登录后订单会绑定到当前微信账号，方便后续支付和确认。"
+    }).then(() => {
+      this.setData({ isLoggedIn: isLoggedIn() });
+    }).catch(() => {});
   }
 });

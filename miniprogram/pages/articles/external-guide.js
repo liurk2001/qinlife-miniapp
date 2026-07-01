@@ -34,6 +34,29 @@ Page({
     }
     wx.setClipboardData({ data: this.data.externalUrl });
   },
+  openOriginal() {
+    if (!this.data.externalUrl) {
+      wx.showToast({ title: "暂未填写链接", icon: "none" });
+      return;
+    }
+    wx.setClipboardData({
+      data: this.data.externalUrl,
+      success() {
+        wx.showModal({
+          title: "链接已复制",
+          content: "公众号原文受微信 web-view 域名限制，已复制链接。请在微信聊天或浏览器中打开。",
+          showCancel: false
+        });
+      }
+    });
+  },
+  onShareAppMessage() {
+    return {
+      title: this.data.title || "文章导读",
+      path: `/pages/articles/external-guide?id=${this.data.article ? this.data.article.id : ""}`,
+      imageUrl: this.data.images[0] || ""
+    };
+  },
   goTravel() {
     wx.switchTab({ url: "/pages/travel/index" });
   }

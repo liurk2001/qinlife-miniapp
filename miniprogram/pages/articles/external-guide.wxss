@@ -2,6 +2,20 @@
   flex-wrap: wrap;
 }
 
+.share-button {
+  box-sizing: border-box;
+  min-width: 210rpx;
+  min-height: 78rpx;
+  margin: 0;
+  padding: 0 24rpx;
+  border: 0;
+  line-height: 78rpx;
+}
+
+.share-button::after {
+  border: 0;
+}
+
 .article-images {
   width: 100%;
   margin: 22rpx 0;

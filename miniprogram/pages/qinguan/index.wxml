@@ -1,0 +1,46 @@
+<view class="page">
+  <view class="hero qinguan-hero">
+    <image wx:if="{{section.heroImage}}" class="hero-bg" src="{{section.heroImage}}" mode="aspectFill"></image>
+    <view class="hero-title li-title">{{section.title || "琴馆介绍"}}</view>
+    <view class="hero-subtitle">{{section.subtitle || intro}}</view>
+  </view>
+
+  <view class="card section">
+    <view class="card-title kai-title">和合琴馆</view>
+    <view class="muted">{{intro}}</view>
+  </view>
+
+  <view wx:if="{{imagesLoopA.length}}" class="section">
+    <view class="section-title kai-title">琴馆照片</view>
+    <view class="media-marquee">
+      <view class="marquee-track marquee-left">
+        <image wx:for="{{imagesLoopA}}" wx:key="index" class="space-image" src="{{item.imageUrl}}" mode="aspectFill" data-url="{{item.imageUrl}}" bindtap="previewImage"></image>
+      </view>
+    </view>
+    <view class="media-marquee">
+      <view class="marquee-track marquee-right">
+        <image wx:for="{{imagesLoopB}}" wx:key="index" class="space-image" src="{{item.imageUrl}}" mode="aspectFill" data-url="{{item.imageUrl}}" bindtap="previewImage"></image>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{videosLoop.length}}" class="section">
+    <view class="section-title kai-title">琴馆视频</view>
+    <view class="media-marquee video-marquee">
+      <view class="marquee-track marquee-right">
+        <view wx:for="{{videosLoop}}" wx:key="index" class="video-card" data-url="{{item.videoUrl}}" bindtap="openVideo">
+          <image wx:if="{{item.posterImage}}" class="video-poster" src="{{item.posterImage}}" mode="aspectFill"></image>
+          <view wx:else class="video-poster video-empty"></view>
+          <view class="play-dot">播放</view>
+          <view class="video-title">{{item.title}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showVideo}}" class="float-mask" bindtap="closeVideo">
+    <view class="float-video-wrap" catchtap="noop">
+      <video class="float-video" src="{{currentVideo}}" controls autoplay show-fullscreen-btn></video>
+    </view>
+  </view>
+</view>

@@ -4,14 +4,48 @@
     <view class="hero-subtitle">告诉我们时间、地区、预算和同行人，主人会人工沟通后制定方案。</view>
   </view>
   <view class="section card">
-    <view class="field"><view class="label">姓名</view><input class="input" data-field="name" bindinput="input" placeholder="您的姓名" /></view>
-    <view class="field"><view class="label">联系电话</view><input class="input" data-field="phone" bindinput="input" placeholder="手机号" type="number" /></view>
-    <view class="field"><view class="label">微信号</view><input class="input" data-field="wechat" bindinput="input" placeholder="便于后续沟通" /></view>
-    <view class="field"><view class="label">出行人数</view><input class="input" data-field="peopleCount" bindinput="input" placeholder="例如 2" type="number" /></view>
-    <view class="field"><view class="label">出行时间</view><input class="input" data-field="travelTime" bindinput="input" placeholder="例如 2026年10月" /></view>
-    <view class="field"><view class="label">想去的地区</view><input class="input" data-field="regions" bindinput="input" placeholder="西藏、新疆、青海..." /></view>
-    <view class="field"><view class="label">预算</view><input class="input" data-field="budget" bindinput="input" placeholder="可选" /></view>
-    <view class="field"><view class="label">需求描述</view><textarea class="textarea" data-field="message" bindinput="input" placeholder="体力、亲子、摄影、写作、节奏等偏好" /></view>
+    <view class="field"><view class="label">姓名</view><input class="input" value="{{form.name}}" data-field="name" bindinput="input" placeholder="您的姓名" /></view>
+    <view class="field">
+      <view class="label">联系电话</view>
+      <view class="phone-row">
+        <picker mode="selector" range="{{phonePrefixes}}" bindchange="pickPhonePrefix">
+          <view class="picker prefix-picker">{{form.phonePrefix}}</view>
+        </picker>
+        <input class="input phone-input" value="{{form.phone}}" data-field="phone" bindinput="input" placeholder="{{form.phonePrefix === '+86' ? '11位手机号' : '电话号码'}}" type="number" maxlength="{{form.phonePrefix === '+86' ? 11 : 20}}" />
+      </view>
+    </view>
+    <view class="field"><view class="label">微信号</view><input class="input" value="{{form.wechat}}" data-field="wechat" bindinput="input" placeholder="可手动填写，便于后续沟通" /></view>
+    <view class="field">
+      <view class="label">出行人数</view>
+      <picker mode="selector" range="{{peopleOptions}}" bindchange="pickPeople">
+        <view class="picker">{{form.peopleCount || "请选择 1-9 人"}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">出行时间</view>
+      <picker mode="date" value="{{form.travelTime}}" bindchange="pickTravelDate">
+        <view class="picker">{{form.travelTime || "请选择日期"}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">想去的地区</view>
+      <picker mode="selector" range="{{regionOptions}}" bindchange="pickRegion">
+        <view class="picker">{{form.regions || "请选择地区"}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">预算</view>
+      <picker mode="selector" range="{{budgetOptions}}" bindchange="pickBudget">
+        <view class="picker">{{form.budget || "请选择预算"}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">需求描述</view>
+      <textarea class="textarea" data-field="message" value="{{form.message}}" bindinput="input" placeholder="体力、亲子、摄影、写作、节奏等偏好" />
+      <view class="tag-row need-tags">
+        <view wx:for="{{needTags}}" wx:key="*this" class="tag" data-tag="{{item}}" bindtap="addNeedTag">{{item}}</view>
+      </view>
+    </view>
     <view class="button" bindtap="submit">提交需求</view>
   </view>
 </view>

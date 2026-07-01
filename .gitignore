@@ -13,6 +13,7 @@ deploy/data/
 .cloudbase-config/
 .cloudbase-cli/
 .cloudbase-upload/
+.cloudbase-upload-next/
 *.log
 *.tsbuildinfo
 .DS_Store
@@ -23,3 +24,5 @@ admin/.vite/
 server/data/
 server/prisma/dev.db
 git-backups/
+website/assets/videos/*.m4v
+website/assets/fonts/LXGWWenKai-Regular.ttf

@@ -14,8 +14,10 @@
     <view class="card-title">关联入口</view>
     <view class="muted">这篇内容与古琴课程、琴宿或游学有关，可继续在小程序内了解。</view>
     <view class="actions">
+      <view class="button" bindtap="openOriginal">阅读原文</view>
       <view class="button" bindtap="copyLink">复制原文链接</view>
       <view class="button secondary" bindtap="goTravel">查看游学</view>
+      <button class="button secondary share-button" open-type="share">分享导读</button>
     </view>
   </view>
 </view>

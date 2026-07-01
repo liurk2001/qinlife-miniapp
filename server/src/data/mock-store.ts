@@ -14,7 +14,11 @@ export type ResourceName =
   | "orders"
   | "home-banners"
   | "site-settings"
-  | "content-sections";
+  | "content-sections"
+  | "qinguan-media"
+  | "website-pages"
+  | "website-media"
+  | "website-contacts";
 
 type StoreData = Record<ResourceName, Record<string, unknown>[]>;
 
@@ -56,7 +60,7 @@ export const defaultStore: StoreData = {
   inquiries: [] as Record<string, unknown>[],
   orders: [] as Record<string, unknown>[],
   "home-banners": [
-    { id: 1, title: "在琴声里生活", subtitle: "在山水间行走，在书房中修心", status: "active" }
+    { id: 1, title: "在琴声里生活", subtitle: "在山水间行走，在书房中修心", imageUrl: "/assets/gallery/qinguan-01.jpg", status: "active" }
   ],
   "site-settings": [
     {
@@ -102,6 +106,207 @@ export const defaultStore: StoreData = {
       subtitle: "古琴学习、诗文讲解、山水行走与私人路线定制。",
       heroImage: "/assets/travel/travel-hero.jpg",
       status: "active"
+    },
+    {
+      id: 4,
+      sectionKey: "qinguan",
+      title: "琴馆介绍",
+      subtitle: "看见和合琴馆的大厅、琴房、庭院、客房与真实光影。",
+      heroImage: "/assets/gallery/qinguan-01.jpg",
+      status: "active"
+    },
+    {
+      id: 5,
+      sectionKey: "hosts",
+      title: "主人介绍",
+      subtitle: "两位主人共同经营的书房、琴房与山水入口。",
+      heroImage: "/assets/gallery/qinguan-02.jpg",
+      status: "active"
+    }
+  ],
+  "qinguan-media": [
+    { id: 1, mediaType: "image", title: "琴馆大厅", imageUrl: "/assets/gallery/qinguan-01.jpg", sortOrder: 10, status: "active" },
+    { id: 2, mediaType: "image", title: "琴房", imageUrl: "/assets/gallery/qinguan-02.jpg", sortOrder: 20, status: "active" },
+    { id: 3, mediaType: "image", title: "庭院", imageUrl: "/assets/gallery/qinguan-03.jpg", sortOrder: 30, status: "active" },
+    { id: 4, mediaType: "video", title: "琴馆环拍", posterImage: "/assets/gallery/qinguan-01.jpg", videoUrl: "", sortOrder: 40, status: "active" }
+  ],
+  "website-pages": [
+    {
+      id: 1,
+      pageKey: "top",
+      title: "和合琴馆",
+      kicker: "大理 · 苍山洱海之间",
+      subtitle: "在大理的一方庭院里，看见琴馆、院子、客房、藏书与一段真实的空间光影。",
+      bodyText: "宣传网站以展示为主，咨询、订阅与预约后续由小程序承接。",
+      titleFontFamily: "lishu",
+      bodyFontFamily: "sans",
+      heroImage: "assets/images/hero-erhai.webp",
+      sortOrder: 10,
+      status: "active"
+    },
+    {
+      id: 2,
+      pageKey: "spaces",
+      title: "一院一琴堂，也有大理天光。",
+      kicker: "看见和合",
+      subtitle: "手机端只保留必要展示：空间、视频、联系方式。",
+      bodyText: "大厅、琴房、院子、客房、藏书与大理天光先呈现在眼前。",
+      titleFontFamily: "lishu",
+      bodyFontFamily: "sans",
+      heroImage: "assets/images/qin-hall-wide.webp",
+      sortOrder: 20,
+      status: "active"
+    },
+    {
+      id: 3,
+      pageKey: "video",
+      title: "镜头转一圈，清静便有了形状。",
+      kicker: "琴馆环拍",
+      subtitle: "这些视频只为看见真实空间，不做咨询表单。",
+      bodyText: "让抵达之前先有一眼，看见大厅、庭院、房间与书墙。",
+      titleFontFamily: "lishu",
+      bodyFontFamily: "sans",
+      heroImage: "assets/images/courtyard-wide.webp",
+      sortOrder: 30,
+      status: "active"
+    },
+    {
+      id: 4,
+      pageKey: "offers",
+      title: "弦上习琴，书中夜宿。",
+      kicker: "琴学 · 琴宿 · 藏书",
+      subtitle: "课程、房间、游学与文章，后续可在小程序里深入查看；网站只保留气息与轮廓。",
+      bodyText: "宣传网站不重复小程序里的咨询订阅流程，只呈现和合琴馆的主要内容。",
+      titleFontFamily: "lishu",
+      bodyFontFamily: "sans",
+      heroImage: "assets/images/qin-study-0301.webp",
+      sortOrder: 40,
+      status: "active"
+    },
+    {
+      id: 5,
+      pageKey: "contact",
+      title: "若有相见之意，再与琴馆联系。",
+      kicker: "联系琴馆",
+      subtitle: "小程序咨询与订阅后续再做；这里先留下电话、联系人与微信二维码。",
+      bodyText: "电话、联系人与二维码集中放在最后一页。",
+      titleFontFamily: "lishu",
+      bodyFontFamily: "sans",
+      heroImage: "assets/images/orchid-light.webp",
+      sortOrder: 50,
+      status: "active"
+    }
+  ],
+  "website-media": [
+    {
+      id: 1,
+      sectionKey: "spaces",
+      mediaType: "image",
+      title: "琴馆大厅",
+      imageUrl: "assets/images/qin-hall-wide.webp",
+      sortOrder: 10,
+      status: "active"
+    },
+    {
+      id: 2,
+      sectionKey: "spaces",
+      mediaType: "image",
+      title: "庭院草木",
+      imageUrl: "assets/images/courtyard-v2.webp",
+      sortOrder: 20,
+      status: "active"
+    },
+    {
+      id: 3,
+      sectionKey: "spaces",
+      mediaType: "image",
+      title: "客房",
+      imageUrl: "assets/images/guest-room-1657.webp",
+      sortOrder: 30,
+      status: "active"
+    },
+    {
+      id: 4,
+      sectionKey: "spaces",
+      mediaType: "image",
+      title: "万册书墙",
+      imageUrl: "assets/images/library-wall.webp",
+      sortOrder: 40,
+      status: "active"
+    },
+    {
+      id: 5,
+      sectionKey: "video",
+      mediaType: "video",
+      title: "大厅与院落",
+      posterImage: "assets/images/qin-pan-01-poster.png",
+      videoUrl: "assets/videos/qin-pan-01.m4v",
+      sortOrder: 50,
+      status: "active"
+    },
+    {
+      id: 6,
+      sectionKey: "video",
+      mediaType: "video",
+      title: "庭院环视",
+      posterImage: "assets/images/qin-pan-02-poster.png",
+      videoUrl: "assets/videos/qin-pan-02.m4v",
+      sortOrder: 60,
+      status: "active"
+    },
+    {
+      id: 7,
+      sectionKey: "video",
+      mediaType: "video",
+      title: "琴书之间",
+      posterImage: "assets/images/qin-pan-03-poster.png",
+      videoUrl: "assets/videos/qin-pan-03.m4v",
+      sortOrder: 70,
+      status: "active"
+    },
+    {
+      id: 8,
+      sectionKey: "video",
+      mediaType: "video",
+      title: "琴房光影",
+      posterImage: "assets/images/qin-pan-04-poster.png",
+      videoUrl: "assets/videos/qin-pan-04.m4v",
+      sortOrder: 80,
+      status: "active"
+    },
+    {
+      id: 9,
+      sectionKey: "video",
+      mediaType: "video",
+      title: "客房与庭院",
+      posterImage: "assets/images/qin-pan-05-poster.png",
+      videoUrl: "assets/videos/qin-pan-05.m4v",
+      sortOrder: 90,
+      status: "active"
+    }
+  ],
+  "website-contacts": [
+    {
+      id: 1,
+      name: "阮月秋",
+      role: "联系人",
+      phone: "19728723235",
+      address: "云南大理 洱海传奇 大理和合琴馆",
+      wechatQr: "assets/images/wechat-ruanruan.jpg",
+      qrLabel: "月秋",
+      sortOrder: 10,
+      status: "active"
+    },
+    {
+      id: 2,
+      name: "冷月",
+      role: "联系人",
+      phone: "18982339090",
+      address: "云南大理 洱海传奇 大理和合琴馆",
+      wechatQr: "assets/images/wechat-lengyue-qr.jpg",
+      qrLabel: "冷月",
+      sortOrder: 20,
+      status: "active"
     }
   ]
 };
@@ -122,7 +327,17 @@ function normalizeStore(value: Partial<StoreData> | undefined): StoreData {
       next[key] = rows;
     }
   });
+  appendMissingRows(next, "content-sections", "sectionKey", defaultStore["content-sections"].filter((item) => ["qinguan", "hosts"].includes(String(item.sectionKey || ""))));
   return next;
+}
+
+function appendMissingRows(store: StoreData, resource: ResourceName, uniqueKey: string, rows: Record<string, unknown>[]) {
+  const existing = new Set(store[resource].map((item) => String(item[uniqueKey] || "")));
+  rows.forEach((row) => {
+    if (!existing.has(String(row[uniqueKey] || ""))) {
+      store[resource].push(clone(row));
+    }
+  });
 }
 
 function readStore(): StoreData {

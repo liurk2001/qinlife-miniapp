@@ -1,0 +1,140 @@
+.qinguan-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.42;
+}
+
+.hero-title,
+.hero-subtitle {
+  position: relative;
+}
+
+.media-marquee {
+  width: calc(100% + 56rpx);
+  margin-left: -28rpx;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.media-marquee + .media-marquee {
+  margin-top: 14rpx;
+}
+
+.marquee-track {
+  display: inline-flex;
+  gap: 16rpx;
+  padding: 0 28rpx;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.marquee-left {
+  animation: marqueeLeft 28s linear infinite;
+}
+
+.marquee-right {
+  animation: marqueeRight 30s linear infinite;
+}
+
+.space-image {
+  flex: 0 0 auto;
+  width: 260rpx;
+  height: 146rpx;
+  border-radius: 16rpx;
+  background: #e6ddd1;
+  box-shadow: 0 10rpx 24rpx rgba(46, 36, 28, 0.08);
+}
+
+.video-card {
+  position: relative;
+  flex: 0 0 auto;
+  width: 360rpx;
+  height: 202rpx;
+  overflow: hidden;
+  border-radius: 18rpx;
+  background: #221912;
+  box-shadow: 0 12rpx 30rpx rgba(46, 36, 28, 0.14);
+}
+
+.video-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.88;
+}
+
+.video-empty {
+  background: linear-gradient(135deg, #35261b, #8a6232);
+}
+
+.play-dot {
+  position: absolute;
+  left: 18rpx;
+  bottom: 18rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 253, 248, 0.88);
+  color: #3a2b1c;
+  font-size: 23rpx;
+}
+
+.video-title {
+  position: absolute;
+  left: 18rpx;
+  right: 18rpx;
+  top: 16rpx;
+  color: #fffdf8;
+  font-size: 26rpx;
+  text-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.4);
+}
+
+.float-mask {
+  position: fixed;
+  z-index: 60;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30rpx;
+  box-sizing: border-box;
+  background: rgba(20, 16, 12, 0.82);
+}
+
+.float-video-wrap {
+  width: 100%;
+}
+
+.float-video {
+  width: 100%;
+  height: 420rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+@keyframes marqueeLeft {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marqueeRight {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}

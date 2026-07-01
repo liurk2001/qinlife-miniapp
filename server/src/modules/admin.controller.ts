@@ -1,5 +1,7 @@
-import { BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Headers, NotFoundException, Param, Post, Put, UseGuards } from "@nestjs/common";
 import { AdminGuard } from "../common/admin.guard";
+import { readAdminToken } from "../common/token";
+import { updateAdminPassword } from "../data/admin-credentials";
 import { create, exportStore, find, list, normalizeImport, remove, replaceStore, ResourceName, update } from "../data/mock-store";
 import { updateOrderWithStatusGuard } from "../domain/order-state";
 
@@ -16,7 +18,11 @@ const resources: ResourceName[] = [
   "orders",
   "home-banners",
   "site-settings",
-  "content-sections"
+  "content-sections",
+  "qinguan-media",
+  "website-pages",
+  "website-media",
+  "website-contacts"
 ];
 
 function assertResource(name: string): ResourceName {
@@ -41,6 +47,10 @@ function buildImportPreview(payload: unknown) {
   });
 }
 
+function bearerToken(header = "") {
+  return header.replace(/^Bearer\s+/i, "");
+}
+
 @Controller("admin")
 @UseGuards(AdminGuard)
 export class AdminController {
@@ -53,6 +63,9 @@ export class AdminController {
       articles: list("articles").length,
       siteSettings: list("site-settings").length,
       sections: list("content-sections").length,
+      websitePages: list("website-pages").length,
+      websiteMedia: list("website-media").length,
+      websiteContacts: list("website-contacts").length,
       users: list("users").length,
       inquiries: list("inquiries").length,
       orders: list("orders").length
@@ -88,6 +101,20 @@ export class AdminController {
     };
   }
 
+  @Post("password")
+  changePassword(@Body() body: { currentPassword?: string; nextPassword?: string }) {
+    const nextPassword = String(body.nextPassword || "");
+    if (nextPassword.length < 8) {
+      throw new BadRequestException("新密码至少需要 8 位");
+    }
+    if (!updateAdminPassword(String(body.currentPassword || ""), nextPassword)) {
+      throw new BadRequestException("当前密码不正确");
+    }
+    return {
+      updatedAt: new Date().toISOString()
+    };
+  }
+
   @Get(":resource")
   list(@Param("resource") resource: string) {
     return list(assertResource(resource));
@@ -116,7 +143,11 @@ export class AdminController {
   }
 
   @Delete(":resource/:id")
-  delete(@Param("resource") resource: string, @Param("id") id: string) {
+  delete(@Param("resource") resource: string, @Param("id") id: string, @Headers("authorization") authorization?: string) {
+    const admin = readAdminToken(bearerToken(authorization));
+    if (admin?.canDelete === false) {
+      throw new ForbiddenException("当前管理员账号不允许删除");
+    }
     const row = remove(assertResource(resource), Number(id));
     if (!row) throw new NotFoundException("记录不存在");
     return row;

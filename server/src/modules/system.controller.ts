@@ -22,6 +22,23 @@ function check(keys: string[]) {
   };
 }
 
+function cloudStorageCheck() {
+  const base = check(["UPLOAD_STORAGE", "CLOUDBASE_ENV_ID"]);
+  const hasSecret =
+    (enabled(process.env.CLOUDBASE_SECRET_ID) && enabled(process.env.CLOUDBASE_SECRET_KEY)) ||
+    (enabled(process.env.TENCENTCLOUD_SECRETID) && enabled(process.env.TENCENTCLOUD_SECRETKEY)) ||
+    (enabled(process.env.SECRETID) && enabled(process.env.SECRETKEY));
+  return {
+    ready: base.ready,
+    missing: base.missing,
+    hasSecret
+  };
+}
+
+function ossStorageCheck() {
+  return check(["UPLOAD_STORAGE", "OSS_REGION", "OSS_BUCKET", "OSS_ACCESS_KEY_ID", "OSS_ACCESS_KEY_SECRET"]);
+}
+
 @Controller("system")
 export class SystemController {
   @Get("health")
@@ -37,7 +54,7 @@ export class SystemController {
   readiness() {
     const wechatIdentity = check(["WECHAT_APPID", "WECHAT_SECRET"]);
     const payment = check(["WECHAT_MCH_ID", "WECHAT_API_V3_KEY", "WECHAT_NOTIFY_URL", "WECHAT_MCH_SERIAL_NO", "WECHAT_PRIVATE_KEY_PATH"]);
-    const storage = check(["UPLOAD_DIR"]);
+    const storage = process.env.UPLOAD_STORAGE === "oss" ? ossStorageCheck() : process.env.UPLOAD_STORAGE === "cloudbase" ? cloudStorageCheck() : check(["UPLOAD_DIR"]);
     const server = check(["BASE_API_URL", "JWT_SECRET"]);
     const release = check(["MINIAPP_REQUEST_DOMAIN", "MINIAPP_PRIVACY_VERSION"]);
     return {
@@ -64,7 +81,12 @@ export class SystemController {
         },
         localStorage: {
           ...storage,
-          next: "本地上传目录存在即可；生产建议替换为对象存储或 CDN。"
+          next:
+            process.env.UPLOAD_STORAGE === "oss"
+              ? "生产图片已配置为阿里云 OSS。"
+              : process.env.UPLOAD_STORAGE === "cloudbase"
+                ? "生产图片已配置为 CloudBase 云存储。"
+                : "本地上传目录存在即可；生产建议替换为对象存储或 CDN。"
         },
         serverRuntime: {
           ...server,

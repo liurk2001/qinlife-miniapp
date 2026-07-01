@@ -20,7 +20,7 @@
         <el-input v-model="searchKeyword" class="search-input" clearable placeholder="搜索标题、简介、电话或备注" />
         <span class="muted result-count">共 {{ displayRows.length }} 条</span>
       </div>
-      <el-table v-loading="loading" :data="displayRows" stripe>
+      <el-table class="desktop-table" v-loading="loading" :data="displayRows" stripe>
         <el-table-column prop="id" label="ID" width="72" />
         <el-table-column v-if="isSortableResource" prop="sortOrder" label="排序" width="86">
           <template #default="{ row }">{{ sortValue(row) }}</template>
@@ -54,13 +54,37 @@
             <el-button v-if="isSortableResource" size="small" :disabled="saving" @click="moveRow(row, 1)">下移</el-button>
             <el-button v-if="isPublishableResource" size="small" :disabled="saving" @click="toggleVisibility(row)">{{ isPublished(row) ? "隐藏" : "上架" }}</el-button>
             <el-button size="small" :disabled="saving" @click="openEdit(row)">编辑</el-button>
-            <el-button size="small" type="danger" :disabled="saving" @click="deleteRow(row)">删除</el-button>
+            <el-button v-if="canDelete" size="small" type="danger" :disabled="saving" @click="deleteRow(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
+      <div v-loading="loading" class="mobile-list">
+        <article v-for="row in displayRows" :key="row.id" class="mobile-card">
+          <img v-if="showImageColumn && firstImage(row)" class="mobile-card-image" :src="previewUrl(firstImage(row))" :alt="row.title || row.name || '图片'" />
+          <div class="mobile-card-body">
+            <div class="mobile-card-title">{{ row.title || row.name || row.orderNo || row.inquiryType || row.id }}</div>
+            <div v-if="row.summary || row.intro || row.contactPhone || row.phone" class="mobile-card-summary">
+              {{ row.summary || row.intro || row.contactPhone || row.phone }}
+            </div>
+            <div class="mobile-card-meta">
+              <span>ID {{ row.id }}</span>
+              <span v-if="isSortableResource">排序 {{ sortValue(row) }}</span>
+              <el-tag v-if="row.status" :type="statusType(row.status)" effect="plain">{{ statusLabel(row.status) }}</el-tag>
+            </div>
+            <div class="mobile-card-actions">
+              <el-button v-if="isSortableResource" size="small" :disabled="saving" @click="moveRow(row, -1)">上移</el-button>
+              <el-button v-if="isSortableResource" size="small" :disabled="saving" @click="moveRow(row, 1)">下移</el-button>
+              <el-button v-if="isPublishableResource" size="small" :disabled="saving" @click="toggleVisibility(row)">{{ isPublished(row) ? "隐藏" : "上架" }}</el-button>
+              <el-button size="small" :disabled="saving" @click="openEdit(row)">编辑</el-button>
+              <el-button v-if="canDelete" size="small" type="danger" :disabled="saving" @click="deleteRow(row)">删除</el-button>
+            </div>
+          </div>
+        </article>
+        <div v-if="!loading && !displayRows.length" class="mobile-empty">暂无数据</div>
+      </div>
     </div>
 
-    <el-dialog v-model="dialogVisible" :title="editing?.id ? '编辑记录' : '新增记录'" width="1080px" :close-on-click-modal="!saving">
+    <el-dialog v-model="dialogVisible" class="resource-dialog" :title="editing?.id ? '编辑记录' : '新增记录'" width="min(1080px, calc(100vw - 24px))" :close-on-click-modal="!saving">
       <div class="editor-layout">
         <el-form label-position="top" class="editor-form">
           <el-alert v-if="articleHint" class="article-hint" :title="articleHint" type="info" :closable="false" show-icon />
@@ -68,14 +92,43 @@
             <div v-if="imageFields.includes(field)" class="image-manager">
               <el-input v-model="form[field]" type="textarea" :rows="3" placeholder="一行一张图片地址，也可以直接上传图片" />
               <div v-if="imageList(field).length" class="image-grid">
-                <div v-for="(url, index) in imageList(field)" :key="`${url}-${index}`" class="image-thumb">
-                  <img :src="previewUrl(url)" :alt="field" />
-                  <button class="remove-image" type="button" @click="removeImage(field, index)">删除</button>
+                <div
+                  v-for="(url, index) in imageList(field)"
+                  :key="`${url}-${index}`"
+                  class="image-thumb"
+                  draggable="true"
+                  @dragstart="handleImageDragStart(field, index, $event)"
+                  @dragover.prevent="handleImageDragOver"
+                  @dragenter.prevent="handleImageDragOver"
+                  @drop.prevent.stop="handleImageDrop(field, index, $event)"
+                  @dragend="handleImageDragEnd"
+                >
+                  <img :src="previewUrl(url)" :alt="field" draggable="false" />
+                  <div class="image-thumb-actions">
+                    <button class="sort-image" type="button" :disabled="index === 0" @click="moveImageInField(field, index, -1)">上移</button>
+                    <button class="sort-image" type="button" :disabled="index === imageList(field).length - 1" @click="moveImageInField(field, index, 1)">下移</button>
+                    <button class="remove-image" type="button" @click="removeImage(field, index)">删除</button>
+                  </div>
                 </div>
               </div>
               <div class="image-actions">
-                <input class="file-input" type="file" accept="image/*" :disabled="imageList(field).length >= maxImagesFor(field)" @change="uploadFieldImage(field, $event)" />
+                <input
+                  class="file-input"
+                  type="file"
+                  multiple
+                  accept="image/*,.jpg,.jpeg,.png,.webp,.gif"
+                  :disabled="imageList(field).length >= maxImagesFor(field)"
+                  @change="uploadFieldImage(field, $event)"
+                />
                 <span class="muted">{{ imageList(field).length }} / {{ maxImagesFor(field) }}</span>
+              </div>
+            </div>
+            <div v-else-if="videoFields.includes(field)" class="image-manager">
+              <el-input v-model="form[field]" placeholder="视频地址，也可以直接上传视频" />
+              <video v-if="form[field]" class="video-preview" :src="previewUrl(String(form[field]))" controls playsinline></video>
+              <div class="image-actions">
+                <input class="file-input" type="file" accept="video/mp4,video/x-m4v,video/quicktime,video/webm,.mp4,.m4v,.mov,.webm" @change="uploadFieldVideo(field, $event)" />
+                <span class="muted">建议 720P，过大视频请先压缩后上传</span>
               </div>
             </div>
             <el-select v-else-if="selectOptions(field).length" v-model="form[field]" clearable filterable placeholder="请选择">
@@ -109,12 +162,12 @@
             <img v-if="previewImages.length" class="preview-hero" :src="previewUrl(previewImages[0])" :alt="previewTitle" />
             <div class="preview-body">
               <div class="preview-kicker">{{ previewKicker }}</div>
-              <h3>{{ previewTitle || "未填写标题" }}</h3>
-              <p v-if="previewSubtitle" class="preview-summary">{{ previewSubtitle }}</p>
+              <h3 :style="previewTitleStyle">{{ previewTitle || "未填写标题" }}</h3>
+              <p v-if="previewSubtitle" class="preview-summary" :style="previewBodyStyle">{{ previewSubtitle }}</p>
               <div v-if="previewMeta.length" class="preview-tags">
                 <span v-for="item in previewMeta" :key="item">{{ item }}</span>
               </div>
-              <p v-if="previewContent" class="preview-content">{{ previewContent }}</p>
+              <p v-if="previewContent" class="preview-content" :style="previewBodyStyle">{{ previewContent }}</p>
               <div v-if="props.resource === 'articles' && form.articleType === 'external'" class="preview-link">
                 {{ form.externalUrl ? "阅读原文链接已填写" : "请补充阅读原文链接" }}
               </div>
@@ -126,8 +179,10 @@
         </aside>
       </div>
       <template #footer>
-        <el-button :disabled="saving" @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="save">保存</el-button>
+        <div class="dialog-actions">
+          <el-button :disabled="saving" @click="dialogVisible = false">取消</el-button>
+          <el-button type="primary" :loading="saving" @click="save">保存</el-button>
+        </div>
       </template>
     </el-dialog>
   </ShellLayout>
@@ -137,13 +192,15 @@
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import ShellLayout from "./ShellLayout.vue";
-import { createResource, deleteResource, listResource, updateResource, uploadImage } from "../services/api";
+import { useAuthStore } from "../stores/auth";
+import { apiAssetUrl, createResource, deleteResource, listResource, updateResource, uploadImage, uploadMedia } from "../services/api";
 
 const props = defineProps<{
   resource: string;
   title: string;
 }>();
 
+const auth = useAuthStore();
 const rows = ref<Record<string, any>[]>([]);
 const editing = ref<Record<string, any> | null>(null);
 const dialogVisible = ref(false);
@@ -152,15 +209,31 @@ const saving = ref(false);
 const quickFilter = ref("all");
 const searchKeyword = ref("");
 const statusNote = ref("");
+const draggingImage = ref<{ field: string; index: number } | null>(null);
 const form = reactive<Record<string, any>>({});
-const longFields = ["description", "detail", "content", "guideText", "message", "remark", "followUpNote"];
-const imageFields = ["imageUrl", "coverImage", "heroImage", "images", "galleryImages"];
-const multiImageFields = ["images", "galleryImages"];
-const numberFields = ["price", "depositPrice", "startPrice", "signupCount", "days", "maxGuests", "propertyId", "productId", "totalAmount", "paidAmount", "peopleCount", "sortOrder"];
-const listFields = ["tags", "highlights", "facilities", "images", "galleryImages"];
+const canDelete = computed(() => auth.canDelete);
+const longFields = ["description", "detail", "content", "guideText", "message", "remark", "followUpNote", "bodyText"];
+const imageFields = ["imageUrl", "coverImage", "heroImage", "images", "longImages", "galleryImages", "posterImage", "wechatQr"];
+const videoFields = ["videoUrl"];
+const multiImageFields = ["images", "longImages", "galleryImages"];
+const numberFields = ["price", "depositPrice", "startPrice", "signupCount", "days", "maxGuests", "propertyId", "productId", "totalAmount", "paidAmount", "peopleCount", "sortOrder", "titleFontSize", "bodyFontSize"];
+const listFields = ["tags", "highlights", "facilities", "images", "longImages", "galleryImages"];
 const booleanFields = ["breakfastIncluded"];
 const fieldLabels: Record<string, string> = {
   key: "配置标识",
+  pageKey: "页面标识",
+  mediaType: "媒体类型",
+  kicker: "眉题",
+  bodyText: "正文/说明",
+  titleFontFamily: "标题字体",
+  titleFontSize: "标题字号",
+  bodyFontFamily: "正文字体",
+  bodyFontSize: "正文字号",
+  posterImage: "视频封面",
+  videoUrl: "视频地址",
+  role: "身份/角色",
+  address: "地址",
+  wechatQr: "微信二维码",
   qinguanIntro: "琴馆介绍",
   hostIntro: "主人介绍",
   galleryImages: "首页轮播图片",
@@ -187,6 +260,7 @@ const fieldLabels: Record<string, string> = {
   description: "详情文案",
   signupCount: "报名人数",
   images: "内容图片",
+  longImages: "长图图片",
   propertyType: "民宿类型",
   areaText: "面积/规格",
   startPrice: "起价",
@@ -207,15 +281,26 @@ const fieldLabels: Record<string, string> = {
   externalUrl: "外部链接",
   publishedAt: "发布日期",
   sourceType: "来源类型",
-  homepageUrl: "主页链接",
+  homepageUrl: "主页链接/备注",
   openid: "微信 OpenID",
   unionid: "微信 UnionID",
+  wechatId: "微信号",
   nickname: "昵称",
   phoneCountryCode: "手机号区号",
+  gender: "性别",
   phoneBoundAt: "手机号绑定时间",
   lastLoginAt: "最后登录时间",
   loginMode: "登录方式",
   phoneAuthMode: "手机号授权方式",
+  orderCount: "订单数",
+  lastOrderNo: "最近订单号",
+  lastOrderAt: "最近订单时间",
+  lastOrderTitle: "最近订单",
+  lastOrderStatus: "最近订单状态",
+  inquiryCount: "咨询数",
+  lastInquiryAt: "最近咨询时间",
+  lastInquiryType: "最近咨询类型",
+  lastInquiryStatus: "最近咨询状态",
   inquiryType: "咨询类型",
   phone: "手机号",
   wechat: "微信号",
@@ -234,8 +319,46 @@ const fieldLabels: Record<string, string> = {
   paidAmount: "已付金额",
   contactName: "联系人",
   contactPhone: "联系电话",
-  remark: "备注"
+  remark: "备注",
+  qrLabel: "二维码标注"
 };
+
+const provinceOptions = [
+  "北京",
+  "天津",
+  "河北",
+  "山西",
+  "内蒙古",
+  "辽宁",
+  "吉林",
+  "黑龙江",
+  "上海",
+  "江苏",
+  "浙江",
+  "安徽",
+  "福建",
+  "江西",
+  "山东",
+  "河南",
+  "湖北",
+  "湖南",
+  "广东",
+  "广西",
+  "海南",
+  "重庆",
+  "四川",
+  "贵州",
+  "云南",
+  "西藏",
+  "陕西",
+  "甘肃",
+  "青海",
+  "宁夏",
+  "新疆",
+  "香港",
+  "澳门",
+  "台湾"
+].map((name) => ({ label: name, value: name }));
 
 const enumOptions: Record<string, { label: string; value: string }[]> = {
   status: [
@@ -246,9 +369,35 @@ const enumOptions: Record<string, { label: string; value: string }[]> = {
     { label: "停用", value: "inactive" }
   ],
   sectionKey: [
+    { label: "琴馆介绍", value: "qinguan" },
+    { label: "主人介绍", value: "hosts" },
     { label: "古琴课程", value: "courses" },
     { label: "文人民宿", value: "stays" },
-    { label: "游学旅行", value: "travel" }
+    { label: "游学旅行", value: "travel" },
+    { label: "琴馆空间", value: "spaces" },
+    { label: "琴馆环拍", value: "video" },
+    { label: "联系方式", value: "contact" }
+  ],
+  pageKey: [
+    { label: "首屏", value: "top" },
+    { label: "空间展示", value: "spaces" },
+    { label: "琴馆环拍", value: "video" },
+    { label: "项目概览", value: "offers" },
+    { label: "联系方式", value: "contact" }
+  ],
+  mediaType: [
+    { label: "图片", value: "image" },
+    { label: "视频", value: "video" }
+  ],
+  titleFontFamily: [
+    { label: "隶书", value: "lishu" },
+    { label: "宋体", value: "songti" },
+    { label: "标准黑体", value: "sans" }
+  ],
+  bodyFontFamily: [
+    { label: "标准黑体", value: "sans" },
+    { label: "宋体", value: "songti" },
+    { label: "隶书", value: "lishu" }
   ],
   hostType: [
     { label: "男主人", value: "male" },
@@ -271,6 +420,7 @@ const enumOptions: Record<string, { label: string; value: string }[]> = {
     { label: "私人定制", value: "custom" },
     { label: "文化旅行", value: "culture_travel" }
   ],
+  region: provinceOptions,
   articleType: [
     { label: "原创文章", value: "original" },
     { label: "外部导读", value: "external" }
@@ -322,15 +472,21 @@ const statusOptionsByResource: Record<string, { label: string; value: string }[]
 };
 
 const fieldMap: Record<string, string[]> = {
-  users: ["openid", "unionid", "nickname", "phone", "phoneCountryCode", "loginMode", "phoneAuthMode", "lastLoginAt", "phoneBoundAt", "status"],
+  users: ["openid", "unionid", "wechatId", "nickname", "phone", "phoneCountryCode", "gender", "orderCount", "lastOrderNo", "lastOrderAt", "inquiryCount", "lastInquiryAt", "loginMode", "lastLoginAt", "status"],
   "site-settings": ["key", "qinguanIntro", "hostIntro", "galleryImages", "sortOrder", "status"],
   "content-sections": ["sectionKey", "title", "subtitle", "heroImage", "sortOrder", "status"],
+  "qinguan-media": ["mediaType", "title", "subtitle", "imageUrl", "posterImage", "videoUrl", "sortOrder", "status"],
   "home-banners": ["title", "subtitle", "imageUrl", "linkType", "linkId", "sortOrder", "status"],
+  "website-pages": ["pageKey", "kicker", "title", "subtitle", "bodyText", "titleFontFamily", "titleFontSize", "bodyFontFamily", "bodyFontSize", "heroImage", "sortOrder", "status"],
+  "website-media": ["sectionKey", "mediaType", "title", "subtitle", "imageUrl", "posterImage", "videoUrl", "sortOrder", "status"],
+  "website-images": ["sectionKey", "title", "subtitle", "imageUrl", "sortOrder", "status"],
+  "website-videos": ["sectionKey", "title", "subtitle", "posterImage", "videoUrl", "sortOrder", "status"],
+  "website-contacts": ["name", "role", "phone", "address", "wechatQr", "qrLabel", "sortOrder", "status"],
   hosts: ["name", "hostType", "title", "tags", "intro", "detail", "coverImage", "sortOrder", "status"],
   courses: ["title", "courseType", "level", "price", "depositPrice", "summary", "description", "signupCount", "images", "sortOrder", "status"],
   stays: ["name", "propertyType", "areaText", "summary", "description", "startPrice", "highlights", "images", "sortOrder", "status"],
   rooms: ["propertyId", "name", "areaText", "bedType", "maxGuests", "breakfastIncluded", "price", "depositPrice", "summary", "description", "facilities", "images", "sortOrder", "status"],
-  "travel-routes": ["title", "routeType", "region", "days", "price", "depositPrice", "summary", "highlights", "signupCount", "images", "sortOrder", "status"],
+  "travel-routes": ["title", "routeType", "region", "days", "price", "depositPrice", "summary", "highlights", "signupCount", "images", "longImages", "sortOrder", "status"],
   articles: ["title", "articleType", "sourceName", "category", "summary", "content", "guideText", "externalUrl", "publishedAt", "images", "sortOrder", "status"],
   "content-sources": ["name", "sourceType", "description", "homepageUrl", "sortOrder", "status"],
   inquiries: ["inquiryType", "name", "phone", "wechat", "peopleCount", "travelTime", "regions", "budget", "message", "status", "followUpNote"],
@@ -341,7 +497,13 @@ const requiredFieldsByResource: Record<string, string[]> = {
   users: ["openid"],
   "site-settings": ["key", "qinguanIntro"],
   "content-sections": ["sectionKey", "title"],
-  "home-banners": ["title"],
+  "qinguan-media": ["mediaType", "title"],
+  "home-banners": ["imageUrl"],
+  "website-pages": ["pageKey", "title"],
+  "website-media": ["sectionKey", "mediaType", "title"],
+  "website-images": ["sectionKey", "title", "imageUrl"],
+  "website-videos": ["sectionKey", "title", "videoUrl"],
+  "website-contacts": ["name", "phone"],
   hosts: ["name", "hostType"],
   courses: ["title", "courseType", "summary"],
   stays: ["name", "summary"],
@@ -353,6 +515,13 @@ const requiredFieldsByResource: Record<string, string[]> = {
   orders: ["orderNo", "productType", "productTitle", "totalAmount"]
 };
 
+const resourceAliases: Record<string, { apiResource: string; mediaType?: string }> = {
+  "website-images": { apiResource: "website-media", mediaType: "image" },
+  "website-videos": { apiResource: "website-media", mediaType: "video" }
+};
+const resourceConfig = computed(() => resourceAliases[props.resource] || { apiResource: props.resource });
+const apiResource = computed(() => resourceConfig.value.apiResource);
+const lockedMediaType = computed(() => resourceConfig.value.mediaType || "");
 const fields = computed(() => fieldMap[props.resource] || []);
 const visibleFields = computed(() => {
   if (props.resource !== "articles") return fields.value;
@@ -364,6 +533,7 @@ const visibleFields = computed(() => {
 const displayRows = computed(() => {
   const keyword = searchKeyword.value.trim().toLowerCase();
   return orderedRows.value.filter((row) => {
+    if (lockedMediaType.value && String(row.mediaType || "") !== lockedMediaType.value) return false;
     const field = quickFilterField.value;
     const matchedQuickFilter = quickFilter.value === "all" || !field || String(row[field] || "") === quickFilter.value;
     if (!matchedQuickFilter) return false;
@@ -374,9 +544,9 @@ const displayRows = computed(() => {
 const orderedRows = computed(() => [...rows.value].sort((a, b) => sortValue(a) - sortValue(b)));
 const mainColumnLabel = computed(() => (props.resource === "orders" ? "订单" : props.resource === "inquiries" ? "咨询" : "名称"));
 const showImageColumn = computed(() => fields.value.some((field) => imageFields.includes(field)));
-const sortableResources = ["site-settings", "content-sections", "home-banners", "hosts", "courses", "stays", "rooms", "travel-routes", "articles", "content-sources"];
+const sortableResources = ["site-settings", "content-sections", "qinguan-media", "home-banners", "website-pages", "website-media", "website-images", "website-videos", "website-contacts", "hosts", "courses", "stays", "rooms", "travel-routes", "articles", "content-sources"];
 const publishableResources = sortableResources;
-const activeStatusResources = ["site-settings", "content-sections", "home-banners", "content-sources"];
+const activeStatusResources = ["site-settings", "content-sections", "qinguan-media", "home-banners", "content-sources", "website-pages", "website-media", "website-images", "website-videos", "website-contacts"];
 const isSortableResource = computed(() => sortableResources.includes(props.resource));
 const isPublishableResource = computed(() => publishableResources.includes(props.resource));
 const isOperationalResource = computed(() => props.resource === "inquiries" || props.resource === "orders");
@@ -387,6 +557,9 @@ const quickFilterField = computed(() => {
   if (props.resource === "travel-routes") return "routeType";
   if (props.resource === "hosts") return "hostType";
   if (props.resource === "content-sections") return "sectionKey";
+  if (props.resource === "website-pages") return "pageKey";
+  if (props.resource === "website-media") return "mediaType";
+  if (props.resource === "website-images" || props.resource === "website-videos") return "sectionKey";
   if (props.resource === "content-sources") return "sourceType";
   if (props.resource === "inquiries" || props.resource === "orders") return "status";
   if (fields.value.includes("status")) return "status";
@@ -398,12 +571,17 @@ const quickFilterOptions = computed(() => {
   const baseLabel = props.resource === "articles" ? "全部文章" : "全部";
   return [{ label: baseLabel, value: "all" }, ...filterOptionsFor(field)];
 });
-const previewableResources = ["site-settings", "content-sections", "home-banners", "hosts", "courses", "stays", "rooms", "travel-routes", "articles"];
+const previewableResources = ["site-settings", "content-sections", "qinguan-media", "home-banners", "website-pages", "website-media", "website-images", "website-videos", "website-contacts", "hosts", "courses", "stays", "rooms", "travel-routes", "articles"];
 const showPreview = computed(() => previewableResources.includes(props.resource));
 const previewTitle = computed(() => String(form.title || form.name || sectionLabel(String(form.sectionKey || "")) || form.key || ""));
 const previewKicker = computed(() => {
   if (props.resource === "site-settings") return "首页";
   if (props.resource === "content-sections") return sectionLabel(String(form.sectionKey || "")) || "板块顶部";
+  if (props.resource === "website-pages") return optionLabel("pageKey", String(form.pageKey || "")) || "宣传页";
+  if (props.resource === "website-media") return optionLabel("mediaType", String(form.mediaType || "")) || "宣传媒体";
+  if (props.resource === "website-images") return "宣传页图片";
+  if (props.resource === "website-videos") return "宣传页视频";
+  if (props.resource === "website-contacts") return "联系方式";
   if (props.resource === "articles") return form.articleType === "external" ? "外部导读" : "原创文章";
   if (props.resource === "courses") return optionLabel("courseType", String(form.courseType || "")) || "古琴课程";
   if (props.resource === "stays" || props.resource === "rooms") return "文人民宿";
@@ -416,8 +594,21 @@ const previewContent = computed(() => {
   if (props.resource === "articles" && form.articleType === "external") return String(form.guideText || "");
   return String(form.description || form.detail || form.content || form.guideText || form.qinguanIntro || form.hostIntro || "");
 });
+const previewFontMap: Record<string, string> = {
+  lishu: "\"LiSu\", \"STLiti\", \"FZLiShu-S01\", \"Baoli SC\", \"Songti SC\", serif",
+  songti: "\"Songti SC\", \"STSong\", \"Noto Serif CJK SC\", serif",
+  sans: "\"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+};
+const previewTitleStyle = computed(() => ({
+  fontFamily: previewFontMap[String(form.titleFontFamily || "")] || undefined,
+  fontSize: form.titleFontSize ? `${Number(form.titleFontSize)}px` : undefined
+}));
+const previewBodyStyle = computed(() => ({
+  fontFamily: previewFontMap[String(form.bodyFontFamily || "")] || undefined,
+  fontSize: form.bodyFontSize ? `${Number(form.bodyFontSize)}px` : undefined
+}));
 const previewImages = computed(() => {
-  const direct = [form.heroImage, form.coverImage, form.imageUrl].map((item) => String(item || "").trim()).filter(Boolean);
+  const direct = [form.heroImage, form.coverImage, form.imageUrl, form.posterImage, form.wechatQr].map((item) => String(item || "").trim()).filter(Boolean);
   const gallery = parseListValue(form.galleryImages);
   const images = parseListValue(form.images);
   return [...direct, ...gallery, ...images].slice(0, imageLimit(props.resource, gallery.length ? "galleryImages" : "images"));
@@ -458,7 +649,7 @@ function filterOptionsFor(field: string) {
 async function load() {
   loading.value = true;
   try {
-    rows.value = await listResource(props.resource);
+    rows.value = await listResource(apiResource.value);
   } catch (error) {
     rows.value = [];
     ElMessage.error(errorMessage(error, "加载失败，请确认后端服务已启动"));
@@ -486,6 +677,9 @@ function resetForm(row: Record<string, any> = {}) {
     }
     form[field] = typeof value === "object" && value !== null ? JSON.stringify(value) : value ?? "";
   });
+  if (lockedMediaType.value) {
+    form.mediaType = lockedMediaType.value;
+  }
   applyDefaultValues(row);
 }
 
@@ -527,13 +721,11 @@ function maxImagesFor(field: string) {
 }
 
 function previewUrl(url: string) {
-  if (!url) return "";
-  if (/^(https?:|data:|blob:)/.test(url)) return url;
-  return url;
+  return apiAssetUrl(url);
 }
 
 function firstImage(row: Record<string, any>) {
-  const direct = row.coverImage || row.heroImage || row.imageUrl;
+  const direct = row.coverImage || row.heroImage || row.imageUrl || row.posterImage || row.wechatQr;
   if (direct) return String(direct);
   const images = parseListValue(row.images || row.galleryImages);
   return images[0] || "";
@@ -658,7 +850,7 @@ function applyDefaultValues(row: Record<string, any>) {
 }
 
 function normalizeForm() {
-  return Object.fromEntries(
+  const payload = Object.fromEntries(
     Object.entries(form).map(([key, value]) => {
       if (numberFields.includes(key)) {
         return [key, value === "" ? 0 : Number(value)];
@@ -672,6 +864,10 @@ function normalizeForm() {
       return [key, value];
     })
   );
+  if (lockedMediaType.value) {
+    payload.mediaType = lockedMediaType.value;
+  }
+  return payload;
 }
 
 function csvCell(value: unknown) {
@@ -746,9 +942,9 @@ async function save() {
   saving.value = true;
   try {
     if (editing.value?.id) {
-      await updateResource(props.resource, Number(editing.value.id), payload);
+      await updateResource(apiResource.value, Number(editing.value.id), payload);
     } else {
-      await createResource(props.resource, payload);
+      await createResource(apiResource.value, payload);
     }
     ElMessage.success("已保存");
     dialogVisible.value = false;
@@ -768,7 +964,7 @@ async function deleteRow(row: Record<string, any>) {
   }
   saving.value = true;
   try {
-    await deleteResource(props.resource, Number(row.id));
+    await deleteResource(apiResource.value, Number(row.id));
     ElMessage.success("已删除");
     await load();
   } catch (error) {
@@ -788,8 +984,8 @@ async function moveRow(row: Record<string, any>, direction: number) {
     const currentOrder = sortValue(row);
     const targetOrder = sortValue(target);
     await Promise.all([
-      updateResource(props.resource, Number(row.id), { sortOrder: targetOrder }),
-      updateResource(props.resource, Number(target.id), { sortOrder: currentOrder })
+      updateResource(apiResource.value, Number(row.id), { sortOrder: targetOrder }),
+      updateResource(apiResource.value, Number(target.id), { sortOrder: currentOrder })
     ]);
     ElMessage.success("排序已更新");
     await load();
@@ -804,7 +1000,7 @@ async function toggleVisibility(row: Record<string, any>) {
   const nextStatus = isPublished(row) ? "hidden" : visibleStatusForResource();
   saving.value = true;
   try {
-    await updateResource(props.resource, Number(row.id), { status: nextStatus });
+    await updateResource(apiResource.value, Number(row.id), { status: nextStatus });
     ElMessage.success(nextStatus === "hidden" ? "已隐藏" : "已上架");
     await load();
   } catch (error) {
@@ -816,23 +1012,107 @@ async function toggleVisibility(row: Record<string, any>) {
 
 async function uploadFieldImage(field: string, event: Event) {
   const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  if (!file) return;
-  if (imageList(field).length >= maxImagesFor(field)) {
+  const files = Array.from(input.files || []);
+  if (!files.length) {
+    ElMessage.warning("未选择任何文件");
+    return;
+  }
+  const current = multiImageFields.includes(field) ? imageList(field) : [];
+  const remaining = maxImagesFor(field) - current.length;
+  if (remaining <= 0) {
     ElMessage.warning("图片数量已达上限");
     input.value = "";
     return;
   }
+  const acceptedFiles = files.filter((file) => file.type.startsWith("image/") || /\.(jpe?g|png|webp|gif)$/i.test(file.name));
+  if (acceptedFiles.length !== files.length) {
+    ElMessage.warning("已跳过非图片文件");
+  }
+  const nextFiles = acceptedFiles.slice(0, remaining);
+  if (acceptedFiles.length > remaining) {
+    ElMessage.warning(`最多还能上传 ${remaining} 张，超出的图片未上传`);
+  }
+  if (!nextFiles.length) {
+    input.value = "";
+    return;
+  }
   try {
-    const result = await uploadImage(file);
-    const current = multiImageFields.includes(field) ? imageList(field) : [];
-    setImageList(field, multiImageFields.includes(field) ? [...current, result.url] : [result.url]);
-    ElMessage.success("图片已上传");
+    const urls: string[] = [];
+    for (const file of nextFiles) {
+      const result = await uploadImage(file);
+      urls.push(result.url);
+    }
+    setImageList(field, multiImageFields.includes(field) ? [...current, ...urls] : [urls[0]]);
+    ElMessage.success(`已上传 ${urls.length} 张图片`);
   } catch (error) {
     ElMessage.error(errorMessage(error, "图片上传失败"));
   } finally {
     input.value = "";
   }
+}
+
+async function uploadFieldVideo(field: string, event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) {
+    ElMessage.warning("未选择任何视频");
+    return;
+  }
+  if (!file.type.startsWith("video/") && !/\.(mp4|m4v|mov|webm)$/i.test(file.name)) {
+    ElMessage.warning("请选择 mp4、m4v、mov 或 webm 视频");
+    input.value = "";
+    return;
+  }
+  try {
+    const result = await uploadMedia(file);
+    form[field] = result.url;
+    ElMessage.success("视频已上传");
+  } catch (error) {
+    ElMessage.error(errorMessage(error, "视频上传失败"));
+  } finally {
+    input.value = "";
+  }
+}
+
+function moveImageInField(field: string, index: number, direction: number) {
+  const list = imageList(field);
+  const target = index + direction;
+  if (target < 0 || target >= list.length) return;
+  const next = list.slice();
+  const item = next[index];
+  next[index] = next[target];
+  next[target] = item;
+  setImageList(field, next);
+}
+
+function handleImageDragStart(field: string, index: number, event: DragEvent) {
+  draggingImage.value = { field, index };
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.dropEffect = "move";
+    event.dataTransfer.setData("text/plain", `${field}:${index}`);
+  }
+}
+
+function handleImageDragOver(event: DragEvent) {
+  if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+}
+
+function handleImageDrop(field: string, index: number, event: DragEvent) {
+  if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+  const dragging = draggingImage.value;
+  draggingImage.value = null;
+  if (!dragging || dragging.field !== field || dragging.index === index) return;
+  const list = imageList(field);
+  const next = list.slice();
+  const item = next[dragging.index];
+  next[dragging.index] = next[index];
+  next[index] = item;
+  setImageList(field, next);
+}
+
+function handleImageDragEnd() {
+  draggingImage.value = null;
 }
 
 function removeImage(field: string, index: number) {
@@ -863,6 +1143,12 @@ h2 {
   gap: 10px;
 }
 
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 .table-image {
   display: block;
   width: 78px;
@@ -871,6 +1157,10 @@ h2 {
   border-radius: 6px;
   object-fit: cover;
   background: #f7f2ea;
+}
+
+.mobile-list {
+  display: none;
 }
 
 .number-input {
@@ -1104,6 +1394,7 @@ h2 {
   border: 1px solid #e6ddd1;
   border-radius: 8px;
   background: #f7f2ea;
+  cursor: grab;
 }
 
 .image-thumb img {
@@ -1113,17 +1404,36 @@ h2 {
   object-fit: cover;
 }
 
-.remove-image {
+.image-thumb-actions {
   position: absolute;
-  right: 6px;
   bottom: 6px;
+  left: 6px;
+  right: 6px;
+  display: flex;
+  gap: 4px;
+}
+
+.sort-image,
+.remove-image {
+  flex: 1;
+  min-width: 0;
   height: 26px;
-  padding: 0 8px;
+  padding: 0 6px;
   border: 0;
   border-radius: 6px;
   background: rgba(46, 36, 28, 0.82);
   color: #fffdf8;
   cursor: pointer;
+  font-size: 12px;
+}
+
+.sort-image:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.remove-image {
+  background: rgba(126, 57, 43, 0.88);
 }
 
 .image-actions {
@@ -1136,6 +1446,15 @@ h2 {
 
 .file-input {
   display: block;
+}
+
+.video-preview {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  margin-top: 10px;
+  border-radius: 8px;
+  background: #17120d;
 }
 
 @media (max-width: 980px) {
@@ -1153,6 +1472,139 @@ h2 {
   }
 
   .result-count {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .toolbar {
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .toolbar,
+  .toolbar-actions {
+    flex-direction: column;
+  }
+
+  .toolbar-actions .el-button {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .panel {
+    overflow: hidden;
+    padding: 12px;
+  }
+
+  .desktop-table {
+    display: none;
+  }
+
+  .mobile-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .mobile-card {
+    overflow: hidden;
+    border: 1px solid #e6ddd1;
+    border-radius: 8px;
+    background: #fffdf8;
+  }
+
+  .mobile-card-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: #f7f2ea;
+  }
+
+  .mobile-card-body {
+    padding: 12px;
+  }
+
+  .mobile-card-title {
+    color: #2e241c;
+    font-weight: 700;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-card-summary {
+    margin-top: 6px;
+    color: #6f6257;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-card-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    color: #8a7a6c;
+    font-size: 12px;
+  }
+
+  .mobile-card-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .mobile-card-actions .el-button {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .mobile-empty {
+    padding: 24px 0;
+    color: #6f6257;
+    text-align: center;
+  }
+
+  .list-filter {
+    gap: 10px;
+  }
+
+  .editor-layout {
+    gap: 14px;
+  }
+
+  .image-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .image-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .file-input {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .preview-body {
+    padding: 14px;
+  }
+
+  .preview-body h3 {
+    font-size: 20px;
+  }
+
+  .dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dialog-actions .el-button {
+    width: 100%;
     margin-left: 0;
   }
 }

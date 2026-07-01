@@ -3,24 +3,24 @@
   "packOptions": {
     "ignore": [
       {
-        "type": "folder",
-        "value": "node_modules"
+        "value": "node_modules",
+        "type": "folder"
       },
       {
-        "type": "folder",
-        "value": "server"
+        "value": "server",
+        "type": "folder"
       },
       {
-        "type": "folder",
-        "value": "admin"
+        "value": "admin",
+        "type": "folder"
       },
       {
-        "type": "folder",
-        "value": "docs"
+        "value": "docs",
+        "type": "folder"
       },
       {
-        "type": "folder",
-        "value": "database"
+        "value": "database",
+        "type": "folder"
       }
     ],
     "include": []
@@ -53,7 +53,7 @@
   },
   "compileType": "miniprogram",
   "libVersion": "latest",
-  "appid": "wx3b2732db153f1f7f",
+  "appid": "wxde5b380a7efa19c7",
   "projectname": "qinlife-miniapp",
   "miniprogramRoot": "miniprogram/",
   "condition": {},

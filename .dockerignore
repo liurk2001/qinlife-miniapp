@@ -10,6 +10,8 @@ dist
 .cloudbase-home
 .cloudbase-config
 .cloudbase-cli
+.cloudbase-upload
+.cloudbase-upload-next
 server/data
 deploy/data
 miniprogram/node_modules

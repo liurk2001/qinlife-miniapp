@@ -14,10 +14,11 @@
     </view>
 
     <view class="label">后端地址</view>
-    <input class="input" value="{{apiBaseUrl}}" bindinput="inputBaseUrl" placeholder="http://localhost:3000/api/v1" />
+    <input class="input" value="{{apiBaseUrl}}" bindinput="inputBaseUrl" placeholder="https://api.dlhhqg.cn/api/v1" />
 
     <view class="actions">
       <button class="button small" bindtap="useLocalhost">填入本机地址</button>
+      <button class="button small" bindtap="useCloudBase">填入云托管</button>
       <button class="button small" loading="{{testing}}" bindtap="testConnection">测试连接</button>
     </view>
 

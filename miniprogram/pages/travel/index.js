@@ -1,4 +1,5 @@
 const { getContentAsync } = require("../../services/content");
+const { ensureWechatLogin } = require("../../utils/auth");
 
 Page({
   data: {
@@ -16,7 +17,14 @@ Page({
       titleImage
     });
   },
-  custom() {
+  async custom() {
+    try {
+      await ensureWechatLogin({
+        content: "登录后可提交私人定制需求，并在后台生成咨询记录。"
+      });
+    } catch (error) {
+      return;
+    }
     wx.navigateTo({ url: "/pages/travel/custom" });
   },
   detail(event) {

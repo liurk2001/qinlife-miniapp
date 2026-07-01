@@ -1,10 +1,16 @@
 const { api } = require("../../services/api");
+const { getContentAsync } = require("../../services/content");
 
 Page({
   data: {
-    hosts: []
+    hosts: [],
+    section: {}
   },
   async onLoad() {
-    this.setData({ hosts: await api.getHosts() });
+    const [hosts, content] = await Promise.all([
+      api.getHosts(),
+      getContentAsync()
+    ]);
+    this.setData({ hosts, section: content.sections.hosts || {} });
   }
 });

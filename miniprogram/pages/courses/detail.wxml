@@ -12,14 +12,21 @@
     </view>
   </view>
   <view class="card">
-    <scroll-view class="detail-images" scroll-x enhanced show-scrollbar="{{false}}">
-      <image wx:for="{{course.images}}" wx:key="*this" class="detail-thumb" src="{{item}}" mode="aspectFill"></image>
-    </scroll-view>
+    <swiper wx:if="{{imageSwiper}}" class="detail-swiper" circular autoplay interval="3600" duration="450">
+      <swiper-item wx:for="{{course.images}}" wx:key="*this">
+        <image class="detail-slide" src="{{item}}" mode="aspectFill" data-url="{{item}}" bindtap="previewImage"></image>
+      </swiper-item>
+    </swiper>
+    <view wx:else class="detail-image-grid">
+      <image wx:for="{{course.images}}" wx:key="*this" class="detail-thumb" src="{{item}}" mode="aspectFill" data-url="{{item}}" bindtap="previewImage"></image>
+    </view>
     <view class="card-title">课程介绍</view>
     <view class="muted">{{course.description}}</view>
   </view>
   <view class="actions">
     <view class="button" bindtap="consult">预约琴课</view>
     <view class="button secondary" bindtap="consult">咨询课程</view>
+    <view class="button secondary" bindtap="toggleFavorite">{{isFavorite ? "已收藏" : "收藏课程"}}</view>
+    <button class="button secondary share-button" open-type="share">分享课程</button>
   </view>
 </view>
