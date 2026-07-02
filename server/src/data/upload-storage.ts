@@ -16,7 +16,7 @@ type StoredUpload = {
 let cloudbaseApp: any;
 let ossClient: any;
 
-export const maxUploadBytes = Number(process.env.MAX_UPLOAD_BYTES || 90 * 1024 * 1024);
+export const maxUploadBytes = Number(process.env.MAX_UPLOAD_BYTES || 20 * 1024 * 1024);
 
 export function sanitizeFilename(filename: string) {
   return filename

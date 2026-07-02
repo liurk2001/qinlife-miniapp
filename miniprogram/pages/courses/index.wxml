@@ -9,10 +9,16 @@
     <view class="tab {{active == item.value ? 'active' : ''}}" wx:for="{{tabs}}" wx:key="value" bindtap="changeType" data-value="{{item.value}}">{{item.label}}</view>
   </scroll-view>
   <block wx:for="{{courses}}" wx:key="id">
-    <view class="card" bindtap="goDetail" data-id="{{item.id}}">
-      <image class="item-cover" src="{{item.coverImage}}" mode="aspectFill"></image>
-      <view class="card-title">{{item.title}}</view>
-      <view class="muted">{{item.summary}}</view>
+    <view class="card {{item.cardClass}}" bindtap="goDetail" data-id="{{item.id}}">
+      <image wx:if="{{item.cardMode !== 'text-only'}}" class="item-cover" src="{{item.coverImage}}" mode="aspectFill"></image>
+      <view class="card-overlay" wx:if="{{item.cardMode === 'cover-image'}}">
+        <view class="card-title">{{item.title}}</view>
+        <view class="cover-summary">{{item.summary}}</view>
+      </view>
+      <view wx:if="{{item.cardMode !== 'cover-image'}}">
+        <view class="card-title">{{item.title}}</view>
+        <view class="muted">{{item.summary}}</view>
+      </view>
       <view class="tag-row">
         <view class="tag" wx:for="{{item.tags}}" wx:key="*this">{{item}}</view>
       </view>

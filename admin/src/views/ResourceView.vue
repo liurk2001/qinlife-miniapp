@@ -1,5 +1,5 @@
 <template>
-  <ShellLayout>
+  <component :is="embedded ? 'div' : ShellLayout" :class="embedded ? 'embedded-resource' : ''">
     <div class="toolbar">
       <div>
         <h2>{{ title }}</h2>
@@ -128,6 +128,7 @@
               <video v-if="form[field]" class="video-preview" :src="previewUrl(String(form[field]))" controls playsinline></video>
               <div class="image-actions">
                 <input class="file-input" type="file" accept="video/mp4,video/x-m4v,video/quicktime,video/webm,.mp4,.m4v,.mov,.webm" @change="uploadFieldVideo(field, $event)" />
+                <el-button v-if="form[field]" type="danger" plain size="small" @click="removeVideo(field)">删除视频</el-button>
                 <span class="muted">建议 720P，过大视频请先压缩后上传</span>
               </div>
             </div>
@@ -185,7 +186,7 @@
         </div>
       </template>
     </el-dialog>
-  </ShellLayout>
+  </component>
 </template>
 
 <script setup lang="ts">
@@ -198,6 +199,7 @@ import { apiAssetUrl, createResource, deleteResource, listResource, updateResour
 const props = defineProps<{
   resource: string;
   title: string;
+  embedded?: boolean;
 }>();
 
 const auth = useAuthStore();
@@ -216,11 +218,16 @@ const longFields = ["description", "detail", "content", "guideText", "message", 
 const imageFields = ["imageUrl", "coverImage", "heroImage", "images", "longImages", "galleryImages", "posterImage", "wechatQr"];
 const videoFields = ["videoUrl"];
 const multiImageFields = ["images", "longImages", "galleryImages"];
-const numberFields = ["price", "depositPrice", "startPrice", "signupCount", "days", "maxGuests", "propertyId", "productId", "totalAmount", "paidAmount", "peopleCount", "sortOrder", "titleFontSize", "bodyFontSize"];
+const numberFields = ["price", "depositPrice", "startPrice", "signupCount", "days", "maxGuests", "propertyId", "productId", "totalAmount", "paidAmount", "peopleCount", "sortOrder", "titleFontSize", "bodyFontSize", "articleFontSize"];
 const listFields = ["tags", "highlights", "facilities", "images", "longImages", "galleryImages"];
-const booleanFields = ["breakfastIncluded"];
+const booleanFields = ["breakfastIncluded", "showHero", "showItems"];
 const fieldLabels: Record<string, string> = {
   key: "配置标识",
+  moduleKey: "模块标识",
+  scopeKey: "设置范围",
+  cardMode: "卡片模式",
+  showHero: "显示标题图片区",
+  showItems: "显示子项目区",
   pageKey: "页面标识",
   mediaType: "媒体类型",
   kicker: "眉题",
@@ -229,6 +236,8 @@ const fieldLabels: Record<string, string> = {
   titleFontSize: "标题字号",
   bodyFontFamily: "正文字体",
   bodyFontSize: "正文字号",
+  articleFontFamily: "文章字体",
+  articleFontSize: "文章字号",
   posterImage: "视频封面",
   videoUrl: "视频地址",
   role: "身份/角色",
@@ -247,6 +256,7 @@ const fieldLabels: Record<string, string> = {
   coverImage: "封面图",
   linkType: "跳转类型",
   linkId: "跳转 ID",
+  linkUrl: "外部链接",
   name: "名称",
   hostType: "主人类型",
   tags: "标签",
@@ -317,6 +327,11 @@ const fieldLabels: Record<string, string> = {
   amountType: "金额类型",
   totalAmount: "订单总额",
   paidAmount: "已付金额",
+  paymentChannel: "收款渠道",
+  paymentMethod: "收款方式",
+  paymentNote: "收款备注",
+  confirmNote: "确认备注",
+  paidAt: "收款时间",
   contactName: "联系人",
   contactPhone: "联系电话",
   remark: "备注",
@@ -449,7 +464,35 @@ const enumOptions: Record<string, { label: string; value: string }[]> = {
     { label: "课程", value: "course" },
     { label: "民宿", value: "stay" },
     { label: "游学", value: "travel" },
-    { label: "文章", value: "article" }
+    { label: "文章", value: "article" },
+    { label: "外部链接", value: "external" }
+  ],
+  scopeKey: [
+    { label: "首页课程条目", value: "home-courses" },
+    { label: "首页民宿条目", value: "home-stays" },
+    { label: "首页游学条目", value: "home-travel" },
+    { label: "首页文库文章", value: "home-articles" },
+    { label: "课程列表", value: "courses" },
+    { label: "民宿列表", value: "stays" },
+    { label: "游学列表", value: "travel" }
+  ],
+  cardMode: [
+    { label: "无图", value: "text-only" },
+    { label: "窄图", value: "compact-image" },
+    { label: "覆盖图", value: "cover-image" }
+  ],
+  articleFontFamily: [
+    { label: "系统默认", value: "system" },
+    { label: "宋体", value: "songti" },
+    { label: "楷体", value: "kaiti" },
+    { label: "隶书", value: "lishu" }
+  ],
+  paymentMethod: [
+    { label: "未收款", value: "" },
+    { label: "微信转账", value: "wechat_transfer" },
+    { label: "现金", value: "cash" },
+    { label: "银行转账", value: "bank_transfer" },
+    { label: "其他", value: "other" }
   ]
 };
 
@@ -461,9 +504,9 @@ const statusOptionsByResource: Record<string, { label: string; value: string }[]
     { label: "无效", value: "invalid" }
   ],
   orders: [
-    { label: "待支付", value: "pending_payment" },
-    { label: "已支付", value: "paid" },
-    { label: "待确认", value: "pending_confirm" },
+    { label: "待确认定金", value: "pending_payment" },
+    { label: "已收定金", value: "paid" },
+    { label: "待琴馆确认", value: "pending_confirm" },
     { label: "已确认", value: "confirmed" },
     { label: "已完成", value: "completed" },
     { label: "已取消", value: "cancelled" },
@@ -474,6 +517,9 @@ const statusOptionsByResource: Record<string, { label: string; value: string }[]
 const fieldMap: Record<string, string[]> = {
   users: ["openid", "unionid", "wechatId", "nickname", "phone", "phoneCountryCode", "gender", "orderCount", "lastOrderNo", "lastOrderAt", "inquiryCount", "lastInquiryAt", "loginMode", "lastLoginAt", "status"],
   "site-settings": ["key", "qinguanIntro", "hostIntro", "galleryImages", "sortOrder", "status"],
+  "display-settings": ["scopeKey", "title", "cardMode", "showHero", "showItems", "sortOrder", "status"],
+  "home-modules": ["moduleKey", "title", "subtitle", "heroImage", "cardMode", "showHero", "showItems", "sortOrder", "status"],
+  "home-module-items": ["moduleKey", "title", "subtitle", "bodyText", "imageUrl", "linkType", "linkId", "linkUrl", "sortOrder", "status"],
   "content-sections": ["sectionKey", "title", "subtitle", "heroImage", "sortOrder", "status"],
   "qinguan-media": ["mediaType", "title", "subtitle", "imageUrl", "posterImage", "videoUrl", "sortOrder", "status"],
   "home-banners": ["title", "subtitle", "imageUrl", "linkType", "linkId", "sortOrder", "status"],
@@ -487,15 +533,18 @@ const fieldMap: Record<string, string[]> = {
   stays: ["name", "propertyType", "areaText", "summary", "description", "startPrice", "highlights", "images", "sortOrder", "status"],
   rooms: ["propertyId", "name", "areaText", "bedType", "maxGuests", "breakfastIncluded", "price", "depositPrice", "summary", "description", "facilities", "images", "sortOrder", "status"],
   "travel-routes": ["title", "routeType", "region", "days", "price", "depositPrice", "summary", "highlights", "signupCount", "images", "longImages", "sortOrder", "status"],
-  articles: ["title", "articleType", "sourceName", "category", "summary", "content", "guideText", "externalUrl", "publishedAt", "images", "sortOrder", "status"],
+  articles: ["title", "articleType", "sourceName", "category", "summary", "content", "guideText", "externalUrl", "articleFontFamily", "articleFontSize", "publishedAt", "images", "sortOrder", "status"],
   "content-sources": ["name", "sourceType", "description", "homepageUrl", "sortOrder", "status"],
   inquiries: ["inquiryType", "name", "phone", "wechat", "peopleCount", "travelTime", "regions", "budget", "message", "status", "followUpNote"],
-  orders: ["orderNo", "productType", "productId", "productTitle", "amountType", "totalAmount", "paidAmount", "contactName", "contactPhone", "status", "remark"]
+  orders: ["orderNo", "productType", "productId", "productTitle", "amountType", "totalAmount", "paidAmount", "paymentMethod", "paidAt", "paymentNote", "confirmNote", "contactName", "contactPhone", "status", "remark"]
 };
 
 const requiredFieldsByResource: Record<string, string[]> = {
   users: ["openid"],
   "site-settings": ["key", "qinguanIntro"],
+  "display-settings": ["scopeKey", "cardMode"],
+  "home-modules": ["moduleKey", "title"],
+  "home-module-items": ["moduleKey", "title"],
   "content-sections": ["sectionKey", "title"],
   "qinguan-media": ["mediaType", "title"],
   "home-banners": ["imageUrl"],
@@ -526,7 +575,7 @@ const fields = computed(() => fieldMap[props.resource] || []);
 const visibleFields = computed(() => {
   if (props.resource !== "articles") return fields.value;
   const common = ["title", "articleType", "sourceName", "category", "summary"];
-  const tail = ["publishedAt", "images", "sortOrder", "status"];
+  const tail = ["articleFontFamily", "articleFontSize", "publishedAt", "images", "sortOrder", "status"];
   if (form.articleType === "external") return [...common, "guideText", "externalUrl", ...tail];
   return [...common, "content", ...tail];
 });
@@ -544,9 +593,9 @@ const displayRows = computed(() => {
 const orderedRows = computed(() => [...rows.value].sort((a, b) => sortValue(a) - sortValue(b)));
 const mainColumnLabel = computed(() => (props.resource === "orders" ? "订单" : props.resource === "inquiries" ? "咨询" : "名称"));
 const showImageColumn = computed(() => fields.value.some((field) => imageFields.includes(field)));
-const sortableResources = ["site-settings", "content-sections", "qinguan-media", "home-banners", "website-pages", "website-media", "website-images", "website-videos", "website-contacts", "hosts", "courses", "stays", "rooms", "travel-routes", "articles", "content-sources"];
+const sortableResources = ["site-settings", "display-settings", "home-modules", "home-module-items", "content-sections", "qinguan-media", "home-banners", "website-pages", "website-media", "website-images", "website-videos", "website-contacts", "hosts", "courses", "stays", "rooms", "travel-routes", "articles", "content-sources"];
 const publishableResources = sortableResources;
-const activeStatusResources = ["site-settings", "content-sections", "qinguan-media", "home-banners", "content-sources", "website-pages", "website-media", "website-images", "website-videos", "website-contacts"];
+const activeStatusResources = ["site-settings", "display-settings", "home-modules", "home-module-items", "content-sections", "qinguan-media", "home-banners", "content-sources", "website-pages", "website-media", "website-images", "website-videos", "website-contacts"];
 const isSortableResource = computed(() => sortableResources.includes(props.resource));
 const isPublishableResource = computed(() => publishableResources.includes(props.resource));
 const isOperationalResource = computed(() => props.resource === "inquiries" || props.resource === "orders");
@@ -557,6 +606,8 @@ const quickFilterField = computed(() => {
   if (props.resource === "travel-routes") return "routeType";
   if (props.resource === "hosts") return "hostType";
   if (props.resource === "content-sections") return "sectionKey";
+  if (props.resource === "display-settings") return "scopeKey";
+  if (props.resource === "home-modules" || props.resource === "home-module-items") return "moduleKey";
   if (props.resource === "website-pages") return "pageKey";
   if (props.resource === "website-media") return "mediaType";
   if (props.resource === "website-images" || props.resource === "website-videos") return "sectionKey";
@@ -596,16 +647,18 @@ const previewContent = computed(() => {
 });
 const previewFontMap: Record<string, string> = {
   lishu: "\"LiSu\", \"STLiti\", \"FZLiShu-S01\", \"Baoli SC\", \"Songti SC\", serif",
+  kaiti: "\"STKaiti\", \"Kaiti SC\", \"KaiTi\", serif",
   songti: "\"Songti SC\", \"STSong\", \"Noto Serif CJK SC\", serif",
-  sans: "\"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+  sans: "\"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif",
+  system: "\"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
 };
 const previewTitleStyle = computed(() => ({
   fontFamily: previewFontMap[String(form.titleFontFamily || "")] || undefined,
   fontSize: form.titleFontSize ? `${Number(form.titleFontSize)}px` : undefined
 }));
 const previewBodyStyle = computed(() => ({
-  fontFamily: previewFontMap[String(form.bodyFontFamily || "")] || undefined,
-  fontSize: form.bodyFontSize ? `${Number(form.bodyFontSize)}px` : undefined
+  fontFamily: previewFontMap[String(form.articleFontFamily || form.bodyFontFamily || "")] || undefined,
+  fontSize: form.articleFontSize ? `${Number(form.articleFontSize)}px` : form.bodyFontSize ? `${Number(form.bodyFontSize)}px` : undefined
 }));
 const previewImages = computed(() => {
   const direct = [form.heroImage, form.coverImage, form.imageUrl, form.posterImage, form.wechatQr].map((item) => String(item || "").trim()).filter(Boolean);
@@ -672,6 +725,10 @@ function resetForm(row: Record<string, any> = {}) {
       return;
     }
     if (booleanFields.includes(field)) {
+      if (props.resource === "display-settings" && (field === "showHero" || field === "showItems") && value === undefined) {
+        form[field] = true;
+        return;
+      }
       form[field] = value === true || value === "true" || value === "1";
       return;
     }
@@ -842,10 +899,27 @@ function applyDefaultValues(row: Record<string, any>) {
   if (!row.id && isPublishableResource.value) {
     form.status = form.status || visibleStatusForResource();
   }
+  if (props.resource === "display-settings" && !row.id) {
+    form.cardMode = form.cardMode || "compact-image";
+    form.showHero = form.showHero !== false;
+    form.showItems = form.showItems !== false;
+  }
+  if (props.resource === "home-modules" && !row.id) {
+    form.cardMode = form.cardMode || "cover-image";
+    form.showHero = form.showHero !== false;
+    form.showItems = form.showItems !== false;
+    form.status = form.status || "active";
+  }
+  if (props.resource === "home-module-items" && !row.id) {
+    form.linkType = form.linkType || "none";
+    form.status = form.status || "active";
+  }
   if (props.resource !== "articles" || row.id) return;
   form.articleType = form.articleType || "original";
   form.sourceName = form.sourceName || "和合琴馆";
   form.category = form.category || "guqin";
+  form.articleFontFamily = form.articleFontFamily || "system";
+  form.articleFontSize = form.articleFontSize || 31;
   form.publishedAt = form.publishedAt || new Date().toISOString().slice(0, 10);
 }
 
@@ -1118,6 +1192,10 @@ function handleImageDragEnd() {
 function removeImage(field: string, index: number) {
   const next = imageList(field).filter((_, itemIndex) => itemIndex !== index);
   setImageList(field, next);
+}
+
+function removeVideo(field: string) {
+  form[field] = "";
 }
 
 watch(() => props.resource, () => {

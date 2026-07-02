@@ -60,6 +60,94 @@ function firstOrAll(list, expanded) {
   return expanded ? list : list.slice(0, 1);
 }
 
+function cardMode(settings, key, fallback = "compact-image") {
+  const mode = settings && settings[key] && settings[key].cardMode;
+  return ["text-only", "compact-image", "cover-image"].includes(mode) ? mode : fallback;
+}
+
+function moduleSetting(settings, key, fallbackSort) {
+  const raw = (settings && settings[key]) || {};
+  const status = String(raw.status || "active");
+  return Object.assign({
+    scopeKey: key,
+    sortOrder: fallbackSort,
+    status: "active",
+    showHero: true,
+    showItems: true
+  }, raw, {
+    isVisible: status !== "hidden" && status !== "inactive",
+    showHero: raw.showHero !== false,
+    showItems: raw.showItems !== false,
+    sortOrder: Number(raw.sortOrder ?? fallbackSort)
+  });
+}
+
+function withCardView(item, mode) {
+  const coverImage = item.coverImage || item.imageUrl || (item.images && item.images[0]) || "";
+  const safeMode = coverImage ? mode : "text-only";
+  return Object.assign({}, item, {
+    coverImage,
+    cardMode: safeMode,
+    cardClass: `content-card ${safeMode}`
+  });
+}
+
+function withArticleView(item, mode) {
+  return withCardView(Object.assign({}, item, {
+    title: item.title,
+    summary: [item.sourceName, item.summary].filter(Boolean).join(" · "),
+    priceText: ""
+  }), mode);
+}
+
+function linkForItem(item, content) {
+  const type = String(item.linkType || "none");
+  const id = item.linkId || "";
+  if (type === "course" && id) return `/pages/courses/detail?id=${id}`;
+  if (type === "stay" && id) return `/pages/stays/room-detail?id=${id}`;
+  if (type === "travel" && id) return `/pages/travel/detail?id=${id}`;
+  if (type === "article" && id) {
+    const article = (content.articles || []).find((item) => Number(item.id) === Number(id));
+    return `/pages/articles/${article && article.articleType === "original" ? "detail" : "external-guide"}?id=${id}`;
+  }
+  if (type === "external" && item.linkUrl) {
+    const title = encodeURIComponent(item.title || "外部内容导读");
+    const guide = encodeURIComponent(item.subtitle || item.bodyText || "");
+    const url = encodeURIComponent(item.linkUrl);
+    const image = encodeURIComponent(item.imageUrl || "");
+    return `/pages/articles/external-guide?custom=1&title=${title}&guide=${guide}&url=${url}&image=${image}`;
+  }
+  return "";
+}
+
+function customModules(content) {
+  const items = content.homeModuleItems || [];
+  return (content.homeModules || [])
+    .filter((module) => ["active", "published"].includes(String(module.status || "active")))
+    .map((module, index) => {
+      const moduleKey = String(module.moduleKey || `custom-${module.id || index + 1}`);
+      const setting = moduleSetting({ [moduleKey]: module }, moduleKey, Number(module.sortOrder ?? 100 + index));
+      const mode = cardMode({ [moduleKey]: module }, moduleKey, module.cardMode || "cover-image");
+      const moduleItems = items
+        .filter((item) => String(item.moduleKey || "") === moduleKey)
+        .filter((item) => ["active", "published"].includes(String(item.status || "active")))
+        .sort((a, b) => Number(a.sortOrder ?? a.id ?? 0) - Number(b.sortOrder ?? b.id ?? 0))
+        .map((item) => withCardView(Object.assign({}, item, {
+          summary: item.subtitle || item.bodyText || "",
+          priceText: "",
+          _url: linkForItem(item, content)
+        }), mode));
+      return {
+        type: "custom",
+        _key: `custom-${moduleKey}`,
+        moduleKey,
+        section: module,
+        setting,
+        items: moduleItems
+      };
+    });
+}
+
 function titleImage(title, type) {
   const map = {
     "和合琴馆": "/assets/titles/qinguan-dark.png",
@@ -107,6 +195,8 @@ Page({
     travelMoreText: "更多",
     travelHasMore: false,
     articles: [],
+    articlesHome: [],
+    homeModules: [],
     bannerTitle: "在琴声里生活",
     bannerSubtitle: "在和合琴馆，听琴、读书、会友，也把生活慢慢安放下来。",
     lifeTitleImage: "/assets/titles/home-life-white.png",
@@ -132,6 +222,16 @@ Page({
     const courses = (content.courses || []).map(withCourseView);
     const stays = (content.stays || []).map(withStayView);
     const travel = (content.travel || []).map(withTravelView);
+    const courseMode = cardMode(content.displaySettings, "home-courses");
+    const stayMode = cardMode(content.displaySettings, "home-stays");
+    const travelMode = cardMode(content.displaySettings, "home-travel");
+    const articleMode = cardMode(content.displaySettings, "home-articles", "cover-image");
+    const modules = [
+      { type: "courses", _key: "home-courses", setting: moduleSetting(content.displaySettings, "home-courses", 10) },
+      { type: "stays", _key: "home-stays", setting: moduleSetting(content.displaySettings, "home-stays", 20) },
+      { type: "travel", _key: "home-travel", setting: moduleSetting(content.displaySettings, "home-travel", 30) },
+      { type: "articles", _key: "home-articles", setting: moduleSetting(content.displaySettings, "home-articles", 40) }
+    ].concat(customModules(content)).filter((item) => item.setting.isVisible).sort((a, b) => a.setting.sortOrder - b.setting.sortOrder);
     const copy = bannerCopy(currentBanner);
     this.setData({
       coverImage: currentBanner.imageUrl || galleryImages[0] || "",
@@ -148,20 +248,23 @@ Page({
       hostsCardTitle: (content.sections.hosts && content.sections.hosts.title) || "主人介绍",
       coursesTitleImage: titleImage(content.sections.courses.title),
       courses,
-      coursesHome: firstOrAll(courses, this.data.coursesExpanded),
+      coursesHome: firstOrAll(courses, this.data.coursesExpanded).map((item) => withCardView(item, courseMode)),
       coursesMoreText: this.data.coursesExpanded ? "收起" : "更多",
       coursesHasMore: courses.length > 1,
       staysTitleImage: titleImage(content.sections.stays.title),
       stays,
-      staysHome: firstOrAll(stays, this.data.staysExpanded),
+      staysHome: firstOrAll(stays, this.data.staysExpanded).map((item) => withCardView(item, stayMode)),
       staysMoreText: this.data.staysExpanded ? "收起" : "更多",
       staysHasMore: stays.length > 1,
       travelTitleImage: titleImage(content.sections.travel.title),
       travel,
-      travelHome: firstOrAll(travel, this.data.travelExpanded),
+      travelHome: firstOrAll(travel, this.data.travelExpanded).map((item) => withCardView(item, travelMode)),
       travelMoreText: this.data.travelExpanded ? "收起" : "更多",
       travelHasMore: travel.length > 1,
-      articles: (content.articles || []).slice(0, 3),
+      articlesTitleImage: titleImage(content.sections.articles.title),
+      articles: content.articles || [],
+      articlesHome: (content.articles || []).slice(0, 3).map((item) => withArticleView(item, articleMode)),
+      homeModules: modules,
       qinguanIntro: content.home.qinguanIntro,
       hostIntro: content.home.hostIntro
     });
@@ -195,7 +298,9 @@ Page({
     });
   },
   go(event) {
-    wx.navigateTo({ url: event.currentTarget.dataset.url });
+    const url = event.currentTarget.dataset.url;
+    if (!url) return;
+    wx.navigateTo({ url });
   },
   switchTab(event) {
     wx.switchTab({ url: event.currentTarget.dataset.url });

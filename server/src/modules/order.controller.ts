@@ -41,14 +41,18 @@ export class OrderController {
     const productType = String(body.productType || "course");
     const productId = Number(body.productId || 0);
     const row = create("orders", {
+      ...body,
       orderNo: `QL${Date.now()}`,
       productTitle: body.productTitle || productTitle(productType, productId),
       status: "pending_payment",
       paidAmount: 0,
+      paymentChannel: "manual",
+      paymentMethod: body.paymentMethod || "",
+      paymentNote: body.paymentNote || "待人工确认收款",
+      confirmNote: body.confirmNote || "",
       userOpenid: user.openid,
       userType: "wechat",
-      createdAt: new Date().toISOString(),
-      ...body
+      createdAt: new Date().toISOString()
     }) as Record<string, unknown>;
     const userOrders = list("orders").filter((order) => String(order.userOpenid || "") === user.openid);
     upsertUserByOpenid(user.openid, {

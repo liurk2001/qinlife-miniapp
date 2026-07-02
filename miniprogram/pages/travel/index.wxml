@@ -10,10 +10,16 @@
     <view class="button secondary" bindtap="custom">与主人沟通</view>
   </view>
   <block wx:for="{{routes}}" wx:key="id">
-    <view class="card" bindtap="detail" data-id="{{item.id}}">
-      <image class="item-cover" src="{{item.coverImage}}" mode="aspectFill"></image>
-      <view class="card-title">{{item.title}}</view>
-      <view class="muted">{{item.region}} · {{item.days}} 日 · {{item.summary}}</view>
+    <view class="card {{item.cardClass}}" bindtap="detail" data-id="{{item.id}}">
+      <image wx:if="{{item.cardMode !== 'text-only'}}" class="item-cover" src="{{item.coverImage}}" mode="aspectFill"></image>
+      <view class="card-overlay" wx:if="{{item.cardMode === 'cover-image'}}">
+        <view class="card-title">{{item.title}}</view>
+        <view class="cover-summary">{{item.region}} · {{item.days}} 日 · {{item.summary}}</view>
+      </view>
+      <view wx:if="{{item.cardMode !== 'cover-image'}}">
+        <view class="card-title">{{item.title}}</view>
+        <view class="muted">{{item.region}} · {{item.days}} 日 · {{item.summary}}</view>
+      </view>
       <view class="tag-row">
         <view class="tag" wx:for="{{item.highlights}}" wx:key="*this">{{item}}</view>
       </view>

@@ -30,61 +30,133 @@
     </view>
   </view>
 
-  <view class="home-item section">
-    <image class="section-hero" src="{{sections.courses.heroImage}}" mode="aspectFill"></image>
-    <image wx:if="{{coursesTitleImage}}" class="section-title-image" src="{{coursesTitleImage}}" mode="widthFix"></image>
-    <view wx:else class="item-name li-title">{{sections.courses.title}}</view>
-    <view class="muted section-copy">{{sections.courses.subtitle}}</view>
-    <block wx:for="{{coursesHome}}" wx:key="id">
-      <view class="card" bindtap="go" data-url="/pages/courses/detail?id={{item.id}}">
-        <view class="card-title kai-title">{{item.title}}</view>
-        <view class="muted">{{item.summary}}</view>
-        <view class="price">{{item.priceText}}</view>
+  <block wx:for="{{homeModules}}" wx:key="_key">
+    <view wx:if="{{item.type === 'courses'}}" class="home-item section">
+      <view wx:if="{{item.setting.showHero}}" class="module-head">
+        <image wx:if="{{sections.courses.heroImage}}" class="section-hero" src="{{sections.courses.heroImage}}" mode="aspectFill"></image>
+        <image wx:if="{{coursesTitleImage}}" class="section-title-image" src="{{coursesTitleImage}}" mode="widthFix"></image>
+        <view wx:else class="item-name li-title">{{sections.courses.title}}</view>
+        <view class="muted section-copy">{{sections.courses.subtitle}}</view>
       </view>
-    </block>
-    <view wx:if="{{coursesHasMore}}" class="button secondary more-button" bindtap="toggleMore" data-type="courses">{{coursesMoreText}}</view>
-  </view>
+      <block wx:if="{{item.setting.showItems}}">
+        <block wx:for="{{coursesHome}}" wx:for-item="course" wx:key="id">
+          <view class="card {{course.cardClass}}" bindtap="go" data-url="/pages/courses/detail?id={{course.id}}">
+            <image wx:if="{{course.cardMode !== 'text-only'}}" class="item-cover" src="{{course.coverImage}}" mode="aspectFill"></image>
+            <view class="card-overlay" wx:if="{{course.cardMode === 'cover-image'}}">
+              <view class="card-title kai-title">{{course.title}}</view>
+              <view class="cover-summary">{{course.summary}}</view>
+            </view>
+            <view class="card-content" wx:if="{{course.cardMode !== 'cover-image'}}">
+              <view class="card-title kai-title">{{course.title}}</view>
+              <view class="muted">{{course.summary}}</view>
+            </view>
+            <view class="price">{{course.priceText}}</view>
+          </view>
+        </block>
+        <view wx:if="{{coursesHasMore}}" class="button secondary more-button" bindtap="toggleMore" data-type="courses">{{coursesMoreText}}</view>
+      </block>
+    </view>
 
-  <view class="home-item section">
-    <image class="section-hero" src="{{sections.stays.heroImage}}" mode="aspectFill"></image>
-    <image wx:if="{{staysTitleImage}}" class="section-title-image" src="{{staysTitleImage}}" mode="widthFix"></image>
-    <view wx:else class="item-name li-title">{{sections.stays.title}}</view>
-    <view class="muted section-copy">{{sections.stays.subtitle}}</view>
-    <block wx:for="{{staysHome}}" wx:key="id">
-      <view class="card" bindtap="go" data-url="/pages/stays/room-detail?id={{item.id}}">
-        <view class="card-title kai-title">{{item.name}}</view>
-        <view class="muted">{{item.summary}}</view>
-        <view class="price">{{item.priceText}}</view>
+    <view wx:if="{{item.type === 'stays'}}" class="home-item section">
+      <view wx:if="{{item.setting.showHero}}" class="module-head">
+        <image wx:if="{{sections.stays.heroImage}}" class="section-hero" src="{{sections.stays.heroImage}}" mode="aspectFill"></image>
+        <image wx:if="{{staysTitleImage}}" class="section-title-image" src="{{staysTitleImage}}" mode="widthFix"></image>
+        <view wx:else class="item-name li-title">{{sections.stays.title}}</view>
+        <view class="muted section-copy">{{sections.stays.subtitle}}</view>
       </view>
-    </block>
-    <view wx:if="{{staysHasMore}}" class="button secondary more-button" bindtap="toggleMore" data-type="stays">{{staysMoreText}}</view>
-  </view>
+      <block wx:if="{{item.setting.showItems}}">
+        <block wx:for="{{staysHome}}" wx:for-item="stay" wx:key="id">
+          <view class="card {{stay.cardClass}}" bindtap="go" data-url="/pages/stays/room-detail?id={{stay.id}}">
+            <image wx:if="{{stay.cardMode !== 'text-only'}}" class="item-cover" src="{{stay.coverImage}}" mode="aspectFill"></image>
+            <view class="card-overlay" wx:if="{{stay.cardMode === 'cover-image'}}">
+              <view class="card-title kai-title">{{stay.name}}</view>
+              <view class="cover-summary">{{stay.summary}}</view>
+            </view>
+            <view class="card-content" wx:if="{{stay.cardMode !== 'cover-image'}}">
+              <view class="card-title kai-title">{{stay.name}}</view>
+              <view class="muted">{{stay.summary}}</view>
+            </view>
+            <view class="price">{{stay.priceText}}</view>
+          </view>
+        </block>
+        <view wx:if="{{staysHasMore}}" class="button secondary more-button" bindtap="toggleMore" data-type="stays">{{staysMoreText}}</view>
+      </block>
+    </view>
 
-  <view class="home-item section">
-    <image class="section-hero" src="{{sections.travel.heroImage}}" mode="aspectFill"></image>
-    <image wx:if="{{travelTitleImage}}" class="section-title-image" src="{{travelTitleImage}}" mode="widthFix"></image>
-    <view wx:else class="item-name li-title">{{sections.travel.title}}</view>
-    <view class="muted section-copy">{{sections.travel.subtitle}}</view>
-    <block wx:for="{{travelHome}}" wx:key="id">
-      <view class="card" bindtap="go" data-url="/pages/travel/detail?id={{item.id}}">
-        <view class="card-title kai-title">{{item.title}}</view>
-        <view class="muted">{{item.metaText}}</view>
-        <view class="price">{{item.priceText}}</view>
+    <view wx:if="{{item.type === 'travel'}}" class="home-item section">
+      <view wx:if="{{item.setting.showHero}}" class="module-head">
+        <image wx:if="{{sections.travel.heroImage}}" class="section-hero" src="{{sections.travel.heroImage}}" mode="aspectFill"></image>
+        <image wx:if="{{travelTitleImage}}" class="section-title-image" src="{{travelTitleImage}}" mode="widthFix"></image>
+        <view wx:else class="item-name li-title">{{sections.travel.title}}</view>
+        <view class="muted section-copy">{{sections.travel.subtitle}}</view>
       </view>
-    </block>
-    <view wx:if="{{travelHasMore}}" class="button secondary more-button" bindtap="toggleMore" data-type="travel">{{travelMoreText}}</view>
-  </view>
+      <block wx:if="{{item.setting.showItems}}">
+        <block wx:for="{{travelHome}}" wx:for-item="route" wx:key="id">
+          <view class="card {{route.cardClass}}" bindtap="go" data-url="/pages/travel/detail?id={{route.id}}">
+            <image wx:if="{{route.cardMode !== 'text-only'}}" class="item-cover" src="{{route.coverImage}}" mode="aspectFill"></image>
+            <view class="card-overlay" wx:if="{{route.cardMode === 'cover-image'}}">
+              <view class="card-title kai-title">{{route.title}}</view>
+              <view class="cover-summary">{{route.metaText}}</view>
+            </view>
+            <view class="card-content" wx:if="{{route.cardMode !== 'cover-image'}}">
+              <view class="card-title kai-title">{{route.title}}</view>
+              <view class="muted">{{route.metaText}}</view>
+            </view>
+            <view class="price">{{route.priceText}}</view>
+          </view>
+        </block>
+        <view wx:if="{{travelHasMore}}" class="button secondary more-button" bindtap="toggleMore" data-type="travel">{{travelMoreText}}</view>
+      </block>
+    </view>
 
-  <view class="home-item section">
-    <image class="section-title-image" src="{{articlesTitleImage}}" mode="widthFix"></image>
-    <block wx:for="{{articles}}" wx:key="id">
-      <view class="card" bindtap="openArticle" data-id="{{item.id}}" data-type="{{item.articleType}}">
-        <view class="card-title kai-title">{{item.title}}</view>
-        <view class="muted">{{item.sourceName}} · {{item.summary}}</view>
+    <view wx:if="{{item.type === 'articles'}}" class="home-item section">
+      <view wx:if="{{item.setting.showHero}}" class="module-head">
+        <image wx:if="{{sections.articles.heroImage}}" class="section-hero" src="{{sections.articles.heroImage}}" mode="aspectFill"></image>
+        <image wx:if="{{articlesTitleImage}}" class="section-title-image" src="{{articlesTitleImage}}" mode="widthFix"></image>
+        <view wx:else class="item-name li-title">{{sections.articles.title}}</view>
+        <view class="muted section-copy">{{sections.articles.subtitle}}</view>
       </view>
-    </block>
-    <view class="button secondary more-button" bindtap="go" data-url="/pages/articles/index">进入文库</view>
-  </view>
+      <block wx:if="{{item.setting.showItems}}">
+        <block wx:for="{{articlesHome}}" wx:for-item="article" wx:key="id">
+          <view class="card article-card {{article.cardClass}}" bindtap="openArticle" data-id="{{article.id}}" data-type="{{article.articleType}}">
+            <image wx:if="{{article.cardMode !== 'text-only'}}" class="item-cover article-cover" src="{{article.coverImage}}" mode="aspectFill"></image>
+            <view class="card-overlay article-overlay" wx:if="{{article.cardMode === 'cover-image'}}">
+              <view class="card-title kai-title">{{article.title}}</view>
+              <view class="cover-summary">{{article.summary}}</view>
+            </view>
+            <view class="card-content" wx:if="{{article.cardMode !== 'cover-image'}}">
+              <view class="card-title kai-title">{{article.title}}</view>
+              <view class="muted">{{article.summary}}</view>
+            </view>
+          </view>
+        </block>
+        <view class="button secondary more-button" bindtap="go" data-url="/pages/articles/index">进入文库</view>
+      </block>
+    </view>
+
+    <view wx:if="{{item.type === 'custom'}}" class="home-item section">
+      <view wx:if="{{item.setting.showHero}}" class="module-head">
+        <image wx:if="{{item.section.heroImage}}" class="section-hero" src="{{item.section.heroImage}}" mode="aspectFill"></image>
+        <view class="item-name li-title">{{item.section.title}}</view>
+        <view wx:if="{{item.section.subtitle}}" class="muted section-copy">{{item.section.subtitle}}</view>
+      </view>
+      <block wx:if="{{item.setting.showItems}}">
+        <block wx:for="{{item.items}}" wx:for-item="customItem" wx:key="id">
+          <view class="card {{customItem.cardClass}}" bindtap="go" data-url="{{customItem._url}}">
+            <image wx:if="{{customItem.cardMode !== 'text-only'}}" class="item-cover" src="{{customItem.coverImage}}" mode="aspectFill"></image>
+            <view class="card-overlay" wx:if="{{customItem.cardMode === 'cover-image'}}">
+              <view class="card-title kai-title">{{customItem.title}}</view>
+              <view class="cover-summary">{{customItem.summary}}</view>
+            </view>
+            <view class="card-content" wx:if="{{customItem.cardMode !== 'cover-image'}}">
+              <view class="card-title kai-title">{{customItem.title}}</view>
+              <view class="muted">{{customItem.summary}}</view>
+            </view>
+          </view>
+        </block>
+      </block>
+    </view>
+  </block>
 
   <view class="section contact-card">
     <view class="card">

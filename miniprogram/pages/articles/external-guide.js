@@ -8,9 +8,25 @@ Page({
     guideText: "",
     externalUrl: "",
     images: [],
-    hasImages: false
+    hasImages: false,
+    sharePath: ""
   },
   async onLoad(options) {
+    if (options.custom) {
+      const image = options.image ? decodeURIComponent(options.image) : "";
+      const images = image ? [image] : [];
+      this.setData({
+        article: { id: "", title: decodeURIComponent(options.title || "外部内容导读") },
+        title: decodeURIComponent(options.title || "外部内容导读"),
+        subtitle: "外部链接导读",
+        guideText: decodeURIComponent(options.guide || ""),
+        externalUrl: decodeURIComponent(options.url || ""),
+        images,
+        hasImages: images.length > 0,
+        sharePath: `/pages/articles/external-guide?custom=1&title=${encodeURIComponent(decodeURIComponent(options.title || "外部内容导读"))}&guide=${encodeURIComponent(decodeURIComponent(options.guide || ""))}&url=${encodeURIComponent(decodeURIComponent(options.url || ""))}&image=${encodeURIComponent(image)}`
+      });
+      return;
+    }
     const article = await getItemAsync("articles", Number(options.id || 1));
     if (!article) {
       wx.showToast({ title: "文章不存在", icon: "none" });
@@ -24,7 +40,8 @@ Page({
       guideText: article.guideText || article.summary || article.description || "",
       externalUrl: article.externalUrl || "",
       images,
-      hasImages: images.length > 0
+      hasImages: images.length > 0,
+      sharePath: `/pages/articles/external-guide?id=${article.id}`
     });
   },
   copyLink() {
@@ -53,7 +70,7 @@ Page({
   onShareAppMessage() {
     return {
       title: this.data.title || "文章导读",
-      path: `/pages/articles/external-guide?id=${this.data.article ? this.data.article.id : ""}`,
+      path: this.data.sharePath || `/pages/articles/external-guide?id=${this.data.article ? this.data.article.id : ""}`,
       imageUrl: this.data.images[0] || ""
     };
   },

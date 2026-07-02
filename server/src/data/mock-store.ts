@@ -13,7 +13,10 @@ export type ResourceName =
   | "inquiries"
   | "orders"
   | "home-banners"
+  | "home-modules"
+  | "home-module-items"
   | "site-settings"
+  | "display-settings"
   | "content-sections"
   | "qinguan-media"
   | "website-pages"
@@ -62,6 +65,8 @@ export const defaultStore: StoreData = {
   "home-banners": [
     { id: 1, title: "在琴声里生活", subtitle: "在山水间行走，在书房中修心", imageUrl: "/assets/gallery/qinguan-01.jpg", status: "active" }
   ],
+  "home-modules": [] as Record<string, unknown>[],
+  "home-module-items": [] as Record<string, unknown>[],
   "site-settings": [
     {
       id: 1,
@@ -81,6 +86,15 @@ export const defaultStore: StoreData = {
       ],
       status: "active"
     }
+  ],
+  "display-settings": [
+    { id: 1, scopeKey: "home-courses", title: "首页古琴课程", cardMode: "compact-image", showHero: true, showItems: true, status: "active", sortOrder: 10 },
+    { id: 2, scopeKey: "home-stays", title: "首页文人民宿", cardMode: "compact-image", showHero: true, showItems: true, status: "active", sortOrder: 20 },
+    { id: 3, scopeKey: "home-travel", title: "首页游学旅行", cardMode: "compact-image", showHero: true, showItems: true, status: "active", sortOrder: 30 },
+    { id: 7, scopeKey: "home-articles", title: "首页文库文章", cardMode: "cover-image", showHero: true, showItems: true, status: "active", sortOrder: 40 },
+    { id: 4, scopeKey: "courses", title: "课程列表", cardMode: "compact-image", status: "active", sortOrder: 40 },
+    { id: 5, scopeKey: "stays", title: "民宿列表", cardMode: "cover-image", status: "active", sortOrder: 50 },
+    { id: 6, scopeKey: "travel", title: "游学列表", cardMode: "cover-image", status: "active", sortOrder: 60 }
   ],
   "content-sections": [
     {
@@ -121,6 +135,14 @@ export const defaultStore: StoreData = {
       title: "主人介绍",
       subtitle: "两位主人共同经营的书房、琴房与山水入口。",
       heroImage: "/assets/gallery/qinguan-02.jpg",
+      status: "active"
+    },
+    {
+      id: 6,
+      sectionKey: "articles",
+      title: "文库文章",
+      subtitle: "古琴、诗文、旅行与主人文字，先从一篇导读进入。",
+      heroImage: "/assets/courses/course-02.jpg",
       status: "active"
     }
   ],
@@ -327,7 +349,8 @@ function normalizeStore(value: Partial<StoreData> | undefined): StoreData {
       next[key] = rows;
     }
   });
-  appendMissingRows(next, "content-sections", "sectionKey", defaultStore["content-sections"].filter((item) => ["qinguan", "hosts"].includes(String(item.sectionKey || ""))));
+  appendMissingRows(next, "content-sections", "sectionKey", defaultStore["content-sections"]);
+  appendMissingRows(next, "display-settings", "scopeKey", defaultStore["display-settings"]);
   return next;
 }
 

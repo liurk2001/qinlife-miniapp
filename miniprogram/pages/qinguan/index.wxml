@@ -30,7 +30,7 @@
       <view class="marquee-track marquee-right">
         <view wx:for="{{videosLoop}}" wx:key="index" class="video-card" data-url="{{item.videoUrl}}" bindtap="openVideo">
           <image wx:if="{{item.posterImage}}" class="video-poster" src="{{item.posterImage}}" mode="aspectFill"></image>
-          <view wx:else class="video-poster video-empty"></view>
+          <video wx:else class="video-poster video-cover" src="{{item.videoUrl}}" controls="{{false}}" muted="{{true}}" object-fit="cover" show-center-play-btn="{{false}}" show-play-btn="{{false}}" enable-progress-gesture="{{false}}" />
           <view class="play-dot">播放</view>
           <view class="video-title">{{item.title}}</view>
         </view>

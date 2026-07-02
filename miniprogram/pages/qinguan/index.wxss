@@ -70,6 +70,10 @@
   opacity: 0.88;
 }
 
+.video-cover {
+  pointer-events: none;
+}
+
 .video-empty {
   background: linear-gradient(135deg, #35261b, #8a6232);
 }

@@ -7,3 +7,13 @@
 .button {
   margin-top: 18rpx;
 }
+
+.manual-note {
+  margin-top: 14rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 14rpx;
+  background: rgba(156, 110, 50, 0.08);
+  color: #6f4d27;
+  font-size: 25rpx;
+  line-height: 1.6;
+}

@@ -1,4 +1,5 @@
-import { BadRequestException, Body, Controller, Get, Param, Post, Req, Res, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Get, Param, Post, Req, Res, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import { AdminGuard } from "../common/admin.guard";
 import { maxUploadBytes, readUpload, sanitizeFilename, saveUpload } from "../data/upload-storage";
 
@@ -8,6 +9,19 @@ type RequestLike = {
 
 @Controller()
 export class UploadController {
+  @Post("admin/uploads/file")
+  @UseGuards(AdminGuard)
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: maxUploadBytes } }))
+  async uploadFile(@UploadedFile() file: { originalname?: string; buffer?: Buffer; size?: number }, @Req() request?: RequestLike) {
+    if (!file?.buffer?.length) {
+      throw new BadRequestException("缺少文件内容");
+    }
+    if (file.buffer.length > maxUploadBytes) {
+      throw new BadRequestException("文件超过大小限制");
+    }
+    return saveUpload(sanitizeFilename(file.originalname || "upload.jpg"), file.buffer, request);
+  }
+
   @Post("admin/uploads")
   @UseGuards(AdminGuard)
   async upload(@Body() body: { filename?: string; base64?: string }, @Req() request?: RequestLike) {
@@ -35,7 +49,7 @@ export class UploadController {
       return;
     }
     response.setHeader("Content-Type", file.contentType);
-    response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    response.setHeader("Cache-Control", process.env.UPLOAD_CACHE_CONTROL || "public, max-age=300");
     response.send(file.buffer);
   }
 }

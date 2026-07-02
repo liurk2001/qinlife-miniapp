@@ -3,11 +3,12 @@
     <view class="card-title">{{productTitle}}</view>
     <view class="muted">{{productSummary}}</view>
     <view class="price">{{amountText}}</view>
+    <view class="manual-tip">{{submitTip}}</view>
     <view class="muted" wx:if="{{dateText}}">{{dateText}}</view>
   </view>
   <view class="card" wx:if="{{!isLoggedIn}}">
     <view class="card-title">请先登录</view>
-    <view class="muted">登录后订单会绑定到当前微信账号，方便后续支付和确认。</view>
+    <view class="muted">登录后预约会绑定到当前账号，方便琴馆联系确认。</view>
     <view class="button ghost" bindtap="goLogin">去登录</view>
   </view>
   <view class="card">
@@ -22,6 +23,6 @@
       </view>
     </view>
     <view class="field"><view class="label">备注</view><textarea class="textarea" data-field="remark" bindinput="input" placeholder="可填写到店时间、同行人数或咨询重点" /></view>
-    <view class="button" bindtap="submit">{{isLoggedIn ? "提交订单" : "登录后提交"}}</view>
+    <view class="button" bindtap="submit">{{isLoggedIn ? "提交定金预约" : "登录后提交"}}</view>
   </view>
 </view>

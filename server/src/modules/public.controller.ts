@@ -58,6 +58,19 @@ function sectionSetting(sectionKey: string) {
   return visibleList("content-sections").find((item) => item.sectionKey === sectionKey) || {};
 }
 
+function displaySettings() {
+  return list("display-settings")
+    .sort((a, b) => {
+      const orderA = Number(a.sortOrder ?? a.id ?? 0);
+      const orderB = Number(b.sortOrder ?? b.id ?? 0);
+      return orderA - orderB;
+    })
+    .reduce((settings, item) => ({
+    ...settings,
+    [String(item.scopeKey || "")]: item
+  }), {} as Record<string, Record<string, unknown>>);
+}
+
 @Controller()
 export class PublicController {
   @Get("home")
@@ -86,8 +99,12 @@ export class PublicController {
         hosts: sectionSetting("hosts"),
         courses: sectionSetting("courses"),
         stays: sectionSetting("stays"),
-        travel: sectionSetting("travel")
+        travel: sectionSetting("travel"),
+        articles: sectionSetting("articles")
       },
+      displaySettings: displaySettings(),
+      homeModules: visibleList("home-modules"),
+      homeModuleItems: visibleList("home-module-items"),
       qinguanMedia: visibleList("qinguan-media"),
       courses: visibleList("courses"),
       stays: visibleList("stays"),

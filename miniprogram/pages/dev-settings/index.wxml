@@ -1,7 +1,7 @@
 <view class="page">
   <view class="hero">
     <view class="hero-title">本地联调设置</view>
-    <view class="hero-subtitle">默认使用本地内容。只有在这里主动开启后，才会读取电脑上的后端服务。</view>
+    <view class="hero-subtitle">默认连接线上后端。这里仅用于管理员临时切换或测试接口。</view>
   </view>
 
   <view wx:if="{{isAdmin}}" class="card form">
@@ -17,8 +17,8 @@
     <input class="input" value="{{apiBaseUrl}}" bindinput="inputBaseUrl" placeholder="https://api.dlhhqg.cn/api/v1" />
 
     <view class="actions">
-      <button class="button small" bindtap="useLocalhost">填入本机地址</button>
-      <button class="button small" bindtap="useCloudBase">填入云托管</button>
+      <button class="button small" bindtap="useLocalhost">填入线上地址</button>
+      <button class="button small" bindtap="useOnlineApi">启用线上 API</button>
       <button class="button small" loading="{{testing}}" bindtap="testConnection">测试连接</button>
     </view>
 

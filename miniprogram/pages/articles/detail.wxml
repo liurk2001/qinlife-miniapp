@@ -6,8 +6,12 @@
   <scroll-view wx:if="{{hasImages}}" class="article-images" scroll-x enhanced show-scrollbar="{{false}}">
     <image wx:for="{{images}}" wx:key="*this" class="article-image" src="{{item}}" mode="aspectFill"></image>
   </scroll-view>
-  <view class="card article-body">
-    <view>{{content}}</view>
+  <view class="card article-body {{articleFontClass}}" style="{{articleFontSizeStyle}}">
+    <block wx:for="{{blocks}}" wx:key="text">
+      <view wx:if="{{item.type === 'heading'}}" class="article-heading">{{item.text}}</view>
+      <view wx:elif="{{item.type === 'quote'}}" class="article-quote">{{item.text}}</view>
+      <view wx:else class="article-paragraph">{{item.text}}</view>
+    </block>
   </view>
   <view class="card">
     <view class="card-title">关联入口</view>

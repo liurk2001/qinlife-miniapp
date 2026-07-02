@@ -126,15 +126,12 @@ export async function uploadMedia(file: File) {
 }
 
 async function uploadPreparedFile(file: File, filename: string) {
-  const base64 = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ""));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-  return http.post<never, { filename: string; size: number; url: string }>("/admin/uploads", {
-    filename,
-    base64
+  const data = new FormData();
+  data.append("file", file, filename);
+  return http.post<never, { filename: string; size: number; url: string }>("/admin/uploads/file", data, {
+    headers: {
+      "Content-Type": "multipart/form-data"
+    }
   });
 }
 

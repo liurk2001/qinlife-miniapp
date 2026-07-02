@@ -3,6 +3,16 @@
   box-sizing: border-box;
 }
 
+.manual-tip {
+  margin: 18rpx 0 4rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 14rpx;
+  background: rgba(156, 110, 50, 0.09);
+  color: #6f4d27;
+  font-size: 26rpx;
+  line-height: 1.65;
+}
+
 .phone-row {
   display: grid;
   grid-template-columns: 180rpx minmax(0, 1fr);

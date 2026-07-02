@@ -21,6 +21,17 @@ const defaultContent = {
     "/assets/gallery/qinguan-09.jpg"
   ],
   homeBanners: [],
+  homeModules: [],
+  homeModuleItems: [],
+  displaySettings: {
+    "home-courses": { cardMode: "compact-image" },
+    "home-stays": { cardMode: "compact-image" },
+    "home-travel": { cardMode: "compact-image" },
+    "home-articles": { cardMode: "cover-image" },
+    courses: { cardMode: "compact-image" },
+    stays: { cardMode: "cover-image" },
+    travel: { cardMode: "cover-image" }
+  },
   home: {
     qinguanIntro: "和合琴馆是一处以古琴为核心的东方文人生活空间。这里既有琴课、雅集与诗文，也有书房、庭院、民宿与山水行走，让学习古琴回到安静、审美与日常生活之中。",
     hostIntro: "琴馆由哲学家、诗人、旅行者与古琴家、诗人、教育者共同经营。一位以思想、诗文和山河路线打开远方，一位以古琴教学、考级辅导和琴学美育照亮近处。"
@@ -50,6 +61,11 @@ const defaultContent = {
       title: "游学旅行",
       subtitle: "古琴学习、诗文讲解、山水行走与私人路线定制。",
       heroImage: "/assets/travel/travel-hero.jpg"
+    },
+    articles: {
+      title: "文库文章",
+      subtitle: "古琴、诗文、旅行与主人文字，先从一篇导读进入。",
+      heroImage: "/assets/courses/course-02.jpg"
     }
   },
   qinguanMedia: [
@@ -90,6 +106,10 @@ function normalize(content) {
   merged.sections.courses = Object.assign({}, defaultContent.sections.courses, merged.sections.courses || {});
   merged.sections.stays = Object.assign({}, defaultContent.sections.stays, merged.sections.stays || {});
   merged.sections.travel = Object.assign({}, defaultContent.sections.travel, merged.sections.travel || {});
+  merged.sections.articles = Object.assign({}, defaultContent.sections.articles, merged.sections.articles || {});
+  merged.displaySettings = Object.assign({}, defaultContent.displaySettings, merged.displaySettings || {});
+  merged.homeModules = Array.isArray(merged.homeModules) ? merged.homeModules : [];
+  merged.homeModuleItems = Array.isArray(merged.homeModuleItems) ? merged.homeModuleItems : [];
   const rawBanners = Array.isArray(merged.homeBanners) ? merged.homeBanners : [];
   merged.homeBanners = rawBanners.map((item, index) => {
     const imageUrl = item.imageUrl || item.coverImage || item.image || merged.homeGallery[index] || "";
@@ -107,7 +127,8 @@ function normalize(content) {
       return Object.assign({}, item, {
         images,
         longImages,
-        coverImage: item.coverImage || images[0] || ""
+        coverImage: item.coverImage || images[0] || "",
+        hasCover: Boolean(item.coverImage || images[0])
       });
     });
   });
@@ -144,7 +165,13 @@ function normalizeRemoteImages(content) {
   next.homeBanners = (next.homeBanners || []).map((item) => Object.assign({}, item, {
     imageUrl: absoluteAssetUrl(item.imageUrl)
   }));
-  ["qinguan", "hosts", "courses", "stays", "travel"].forEach((key) => {
+  next.homeModules = (next.homeModules || []).map((item) => Object.assign({}, item, {
+    heroImage: absoluteAssetUrl(item.heroImage)
+  }));
+  next.homeModuleItems = (next.homeModuleItems || []).map((item) => Object.assign({}, item, {
+    imageUrl: absoluteAssetUrl(item.imageUrl)
+  }));
+  ["qinguan", "hosts", "courses", "stays", "travel", "articles"].forEach((key) => {
     next.sections[key] = Object.assign({}, next.sections[key], {
       heroImage: absoluteAssetUrl(next.sections[key].heroImage)
     });

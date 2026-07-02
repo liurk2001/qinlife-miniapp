@@ -7,10 +7,16 @@
   </view>
   <view class="section">
     <block wx:for="{{stays}}" wx:key="id">
-      <view class="card stay-card" bindtap="goRoom" data-id="{{item.id}}">
-        <image class="item-cover" src="{{item.coverImage}}" mode="aspectFill"></image>
-        <view class="card-title">{{item.name}}</view>
-        <view class="muted">{{item.areaText}} · {{item.summary}}</view>
+      <view class="card stay-card {{item.cardClass}}" bindtap="goRoom" data-id="{{item.id}}">
+        <image wx:if="{{item.cardMode !== 'text-only'}}" class="item-cover" src="{{item.coverImage}}" mode="aspectFill"></image>
+        <view class="card-overlay" wx:if="{{item.cardMode === 'cover-image'}}">
+          <view class="card-title">{{item.name}}</view>
+          <view class="cover-summary">{{item.areaText}} · {{item.summary}}</view>
+        </view>
+        <view wx:if="{{item.cardMode !== 'cover-image'}}">
+          <view class="card-title">{{item.name}}</view>
+          <view class="muted">{{item.areaText}} · {{item.summary}}</view>
+        </view>
         <view class="tag-row">
           <view class="tag" wx:for="{{item.highlights}}" wx:key="*this">{{item}}</view>
         </view>

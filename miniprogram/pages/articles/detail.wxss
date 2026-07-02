@@ -3,8 +3,48 @@
 }
 
 .article-body {
-  font-size: 31rpx;
   line-height: 2;
+}
+
+.font-system {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.font-songti {
+  font-family: "Songti SC", "STSong", serif;
+}
+
+.font-kaiti {
+  font-family: "STKaiti", "Kaiti SC", "KaiTi", serif;
+}
+
+.font-lishu {
+  font-family: "LiSu", "STLiti", "Songti SC", serif;
+}
+
+.article-heading {
+  margin: 28rpx 0 14rpx;
+  color: #2e241c;
+  font-size: 1.14em;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.article-paragraph {
+  margin: 0 0 26rpx;
+  color: #3b3129;
+  white-space: pre-wrap;
+}
+
+.article-quote {
+  margin: 24rpx 0;
+  padding: 18rpx 22rpx;
+  border-left: 6rpx solid rgba(156, 110, 50, 0.45);
+  border-radius: 8rpx;
+  background: rgba(244, 234, 220, 0.7);
+  color: #6f6257;
+  line-height: 1.8;
+  white-space: pre-wrap;
 }
 
 .article-images {

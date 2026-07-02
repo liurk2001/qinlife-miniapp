@@ -10,6 +10,9 @@ const resources = [
   { key: "travel-routes", label: "游学" },
   { key: "articles", label: "文库" },
   { key: "home-banners", label: "首页横幅" },
+  { key: "display-settings", label: "列表显示" },
+  { key: "home-modules", label: "首页模块" },
+  { key: "home-module-items", label: "模块条目" },
   { key: "content-sections", label: "板块顶部" },
   { key: "qinguan-media", label: "琴馆媒体" },
   { key: "website-pages", label: "展示页文字" },
@@ -25,12 +28,15 @@ const fieldMap = {
   "travel-routes": ["title", "routeType", "region", "days", "price", "depositPrice", "summary", "description", "highlights", "images", "longImages", "status"],
   articles: ["title", "articleType", "sourceName", "summary", "content", "guideText", "externalUrl", "images", "status"],
   "home-banners": ["title", "subtitle", "imageUrl", "linkType", "linkId", "sortOrder", "status"],
+  "display-settings": ["scopeKey", "title", "cardMode", "showHero", "showItems", "sortOrder", "status"],
+  "home-modules": ["moduleKey", "title", "subtitle", "heroImage", "cardMode", "showHero", "showItems", "sortOrder", "status"],
+  "home-module-items": ["moduleKey", "title", "subtitle", "bodyText", "imageUrl", "linkType", "linkId", "linkUrl", "sortOrder", "status"],
   "content-sections": ["sectionKey", "title", "subtitle", "heroImage", "sortOrder", "status"],
   "qinguan-media": ["mediaType", "title", "subtitle", "imageUrl", "posterImage", "videoUrl", "sortOrder", "status"],
   "website-pages": ["pageKey", "kicker", "title", "subtitle", "bodyText", "heroImage", "sortOrder", "status"],
   "website-media": ["sectionKey", "mediaType", "title", "subtitle", "imageUrl", "posterImage", "videoUrl", "sortOrder", "status"],
   inquiries: ["inquiryType", "name", "phone", "wechat", "peopleCount", "travelTime", "regions", "budget", "message", "status", "followUpNote"],
-  orders: ["orderNo", "productTitle", "productType", "contactName", "contactPhone", "totalAmount", "status", "remark"],
+  orders: ["orderNo", "productTitle", "productType", "contactName", "contactPhone", "totalAmount", "paidAmount", "paymentMethod", "paidAt", "paymentNote", "confirmNote", "status", "remark"],
   users: ["openid", "wechatId", "nickname", "phone", "phoneCountryCode", "gender", "orderCount", "lastOrderNo", "inquiryCount", "lastInquiryAt", "lastLoginAt", "status"]
 };
 
@@ -69,6 +75,12 @@ const labels = {
   mediaType: "媒体类型",
   linkType: "链接类型",
   linkId: "链接ID",
+  linkUrl: "外部链接",
+  moduleKey: "模块标识",
+  scopeKey: "设置范围",
+  cardMode: "卡片模式",
+  showHero: "显示标题图片区",
+  showItems: "显示子项目区",
   inquiryType: "咨询类型",
   phone: "电话",
   contactPhone: "联系电话",
@@ -83,6 +95,12 @@ const labels = {
   orderNo: "订单号",
   productTitle: "项目",
   productType: "项目类型",
+  totalAmount: "订单总额",
+  paidAmount: "已收定金",
+  paymentMethod: "收款方式",
+  paidAt: "收款时间",
+  paymentNote: "收款备注",
+  confirmNote: "确认备注",
   remark: "备注",
   openid: "OpenID",
   wechatId: "微信号",
@@ -96,10 +114,11 @@ const labels = {
   lastLoginAt: "最近登录"
 };
 
-const longFields = ["summary", "description", "content", "guideText", "bodyText", "message", "followUpNote"];
+const longFields = ["summary", "description", "content", "guideText", "bodyText", "message", "followUpNote", "paymentNote", "confirmNote", "remark"];
 const listFields = ["images", "longImages", "highlights"];
 const imageFields = ["images", "longImages", "imageUrl", "heroImage", "posterImage"];
 const numberFields = ["price", "startPrice", "depositPrice", "days", "totalAmount", "sortOrder", "linkId"];
+const booleanFields = ["showHero", "showItems"];
 const readonlyResources = ["users"];
 const noDeleteResources = ["users", "orders", "inquiries"];
 const imageExtensions = ["jpg", "jpeg", "png", "webp", "gif"];
@@ -112,6 +131,7 @@ function splitList(value) {
 function parseValue(field, value) {
   if (listFields.includes(field)) return String(value || "").split("\n").map((item) => item.trim()).filter(Boolean);
   if (numberFields.includes(field)) return Number(value || 0);
+  if (booleanFields.includes(field)) return value === true || String(value).toLowerCase() === "true" || String(value) === "1";
   return value;
 }
 

@@ -19,6 +19,9 @@ const protectedOrderFields = new Set([
   "paidAmount",
   "paidAt",
   "paymentChannel",
+  "paymentMethod",
+  "paymentNote",
+  "confirmNote",
   "transactionId",
   "refundedAmount",
   "refundedAt"
@@ -29,7 +32,7 @@ const allowedTransitions: Record<OrderStatusActor, Partial<Record<OrderStatus, O
     pending_payment: ["paid"]
   },
   admin: {
-    pending_payment: ["paid", "cancelled"],
+    pending_payment: ["paid", "pending_confirm", "cancelled"],
     paid: ["pending_confirm", "confirmed", "cancelled", "refunded"],
     pending_confirm: ["confirmed", "cancelled", "refunded"],
     confirmed: ["completed", "cancelled", "refunded"],

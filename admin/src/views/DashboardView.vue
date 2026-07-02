@@ -22,7 +22,7 @@
       <div class="readiness-header">
         <div>
           <h3>上线联调检查</h3>
-          <p class="muted">用于确认微信登录、手机号授权、支付和小程序发布配置是否齐全。</p>
+          <p class="muted">用于确认微信身份、手填手机号登录、支付预留和小程序发布配置是否齐全。</p>
         </div>
         <el-tag effect="plain">{{ readiness?.appEnv || "local" }}</el-tag>
       </div>
@@ -94,7 +94,7 @@ const cards = [
 
 const readinessLabels: Record<string, string> = {
   wechatLogin: "微信登录",
-  wechatPhone: "手机号授权",
+  wechatPhone: "手机号登录资料",
   wechatPayment: "微信支付",
   localStorage: "图片上传",
   serverRuntime: "服务配置",

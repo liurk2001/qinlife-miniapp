@@ -17,6 +17,7 @@ Page({
     productTitle: "",
     productSummary: "",
     amountText: "",
+    submitTip: "",
     dateText: "",
     checkInDate: "",
     checkOutDate: "",
@@ -32,13 +33,15 @@ Page({
     const productType = String(options.productType || "course");
     const product = await findProduct(productType, Number(options.productId || 1));
     const amount = product ? product.depositPrice || product.price || product.startPrice || 0 : 0;
+    const amountLabel = product && product.depositPrice ? "参考定金" : "参考金额";
     const dateText = options.checkInDate ? `入住：${options.checkInDate} 至 ${options.checkOutDate || ""}` : "";
     this.setData({
       productType,
       product,
       productTitle: product ? product.title || product.name : "预约订单",
       productSummary: product ? product.summary : "",
-      amountText: `应付：¥${amount}`,
+      amountText: `${amountLabel}：¥${amount}`,
+      submitTip: "提交后由琴馆人工联系确认时间、房态或路线，再按沟通结果收取定金。",
       dateText,
       checkInDate: options.checkInDate || "",
       checkOutDate: options.checkOutDate || "",
@@ -93,7 +96,7 @@ Page({
     if (!this.data.isLoggedIn) {
       try {
         await ensureWechatLogin({
-          content: "登录后订单会绑定到当前微信账号，方便后续支付和确认。"
+          content: "登录后预约会绑定到当前账号，方便琴馆联系确认。"
         });
         this.setData({ isLoggedIn: isLoggedIn() });
       } catch (error) {
@@ -116,13 +119,17 @@ Page({
         productTitle: product.title || product.name,
         amountType: product.depositPrice ? "deposit" : "full",
         totalAmount: amount,
+        paidAmount: 0,
+        paymentChannel: "manual",
+        paymentNote: "待人工确认收款",
         contactName: form.contactName,
         contactPhone: `${form.phonePrefix} ${form.contactPhone}`,
         remark: form.remark,
         checkInDate,
         checkOutDate
       });
-      wx.navigateTo({ url: `/pages/orders/list?payOrderNo=${order.orderNo}` });
+      wx.showToast({ title: "已提交", icon: "success" });
+      wx.navigateTo({ url: `/pages/orders/list?orderNo=${order.orderNo}` });
     } catch (error) {
       wx.showModal({
         title: "提交失败",
@@ -133,7 +140,7 @@ Page({
   },
   goLogin() {
     ensureWechatLogin({
-      content: "登录后订单会绑定到当前微信账号，方便后续支付和确认。"
+      content: "登录后预约会绑定到当前账号，方便琴馆联系确认。"
     }).then(() => {
       this.setData({ isLoggedIn: isLoggedIn() });
     }).catch(() => {});

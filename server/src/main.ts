@@ -8,8 +8,8 @@ import { matchesUploadFilename, readUpload } from "./data/upload-storage";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.use(json({ limit: process.env.REQUEST_BODY_LIMIT || "120mb" }));
-  app.use(urlencoded({ extended: true, limit: process.env.REQUEST_BODY_LIMIT || "120mb" }));
+  app.use(json({ limit: process.env.REQUEST_BODY_LIMIT || "20mb" }));
+  app.use(urlencoded({ extended: true, limit: process.env.REQUEST_BODY_LIMIT || "20mb" }));
   app.use(async (request: { path?: string }, response: { setHeader: (name: string, value: string) => void; send: (body: Buffer) => void }, next: () => void) => {
     const rawPath = request.path || "";
     const filename = rawPath.startsWith("/") ? rawPath.slice(1) : rawPath;
@@ -23,7 +23,7 @@ async function bootstrap() {
       return;
     }
     response.setHeader("Content-Type", file.contentType);
-    response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    response.setHeader("Cache-Control", process.env.UPLOAD_CACHE_CONTROL || "public, max-age=300");
     response.send(file.buffer);
   });
   app.setGlobalPrefix("api/v1");

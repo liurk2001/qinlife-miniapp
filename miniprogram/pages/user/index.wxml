@@ -15,8 +15,6 @@
     <view class="card menu" bindtap="orders">我的订单</view>
     <view class="card menu" bindtap="custom">我的预约 / 咨询</view>
     <view class="card menu" bindtap="favorites">我的收藏</view>
-    <view class="card menu muted">个人信息（第二期）</view>
-    <view class="card menu muted">优惠券、发票（后续模块）</view>
   </view>
 
   <view wx:if="{{showLoginModal}}" class="modal-mask" bindtap="closeLoginModal">

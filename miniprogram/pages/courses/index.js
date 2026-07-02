@@ -1,4 +1,20 @@
 const { getContentAsync } = require("../../services/content");
+
+function cardMode(settings, key, fallback = "compact-image") {
+  const mode = settings && settings[key] && settings[key].cardMode;
+  return ["text-only", "compact-image", "cover-image"].includes(mode) ? mode : fallback;
+}
+
+function withCardView(item, mode) {
+  const coverImage = item.coverImage || (item.images && item.images[0]) || "";
+  const safeMode = coverImage ? mode : "text-only";
+  return Object.assign({}, item, {
+    coverImage,
+    cardMode: safeMode,
+    cardClass: `content-card ${safeMode}`
+  });
+}
+
 Page({
   data: {
     tabs: [
@@ -18,7 +34,8 @@ Page({
   },
   async loadCourses() {
     const content = await getContentAsync();
-    const courses = this.data.active ? content.courses.filter((item) => item.courseType === this.data.active) : content.courses;
+    const mode = cardMode(content.displaySettings, "courses");
+    const courses = (this.data.active ? content.courses.filter((item) => item.courseType === this.data.active) : content.courses).map((item) => withCardView(item, mode));
     const section = content.sections.courses;
     const titleImage = section.title === "古琴课程" ? "/assets/titles/courses-white.png" : "";
     this.setData({ courses, section, titleImage });

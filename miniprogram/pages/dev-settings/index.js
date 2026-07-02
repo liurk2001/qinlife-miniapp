@@ -1,5 +1,5 @@
 const ADMIN_PHONES = ["18982339090", "67792672", "19728723235"];
-const CLOUDBASE_API_BASE_URL = "https://api.dlhhqg.cn/api/v1";
+const ONLINE_API_BASE_URL = "https://api.dlhhqg.cn/api/v1";
 const app = getApp();
 
 function cleanBaseUrl(value) {
@@ -23,7 +23,7 @@ Page({
       return;
     }
 
-    const apiBaseUrl = wx.getStorageSync("qinlifeApiBaseUrl") || CLOUDBASE_API_BASE_URL;
+    const apiBaseUrl = wx.getStorageSync("qinlifeApiBaseUrl") || ONLINE_API_BASE_URL;
     const apiEnabled = wx.getStorageSync("qinlifeApiDisabled") !== true;
     this.setData({
       isAdmin: true,
@@ -39,10 +39,10 @@ Page({
     this.setData({ apiEnabled: !!event.detail.value });
   },
   useLocalhost() {
-    this.setData({ apiBaseUrl: CLOUDBASE_API_BASE_URL });
+    this.setData({ apiBaseUrl: ONLINE_API_BASE_URL });
   },
-  useCloudBase() {
-    this.setData({ apiBaseUrl: CLOUDBASE_API_BASE_URL, apiEnabled: true });
+  useOnlineApi() {
+    this.setData({ apiBaseUrl: ONLINE_API_BASE_URL, apiEnabled: true });
   },
   save() {
     const apiBaseUrl = cleanBaseUrl(this.data.apiBaseUrl);

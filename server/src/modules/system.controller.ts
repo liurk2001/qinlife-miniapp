@@ -73,7 +73,7 @@ export class SystemController {
         },
         wechatPhone: {
           ...wechatIdentity,
-          next: "真机点击授权手机号后，请确认后台用户管理出现手机号绑定时间。"
+          next: "当前个人小程序采用手填手机号资料；请确认登录后后台用户管理出现 openid、昵称、手机号和性别。"
         },
         wechatPayment: {
           ...payment,
